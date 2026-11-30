@@ -99,7 +99,7 @@ object SkillUtils {
     fun getEffectiveCap(skillType: SkillType, member: SkyblockResponse.SkyblockMember): Int {
         return when (skillType) {
             SkillType.TAMING -> member.petsData.petCare.petTypesSacrificed.size + 50
-            SkillType.FARMING -> (member.playerData.perks["farming_level_cap"] ?: 0) + 50
+            SkillType.FARMING -> ((member.jacobsContest.perks["farming_level_cap"] as? Double)?.toInt() ?: 0) + 50
             else -> getSkillCap(skillType)
         }
     }

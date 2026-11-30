@@ -60,6 +60,7 @@ data class SkyblockResponse(
         @SerializedName("mining_core") val miningCore: MiningCore = MiningCore(),
         @SerializedName("skill_tree") val skillTree: SkillTree = SkillTree(),
         @SerializedName("glacite_player_data") val glacite: GlacitePlayerData = GlacitePlayerData(),
+        @SerializedName("jacobs_contest") val jacobsContest: JacobsContest = JacobsContest(),
         val objectives: Objectives = Objectives(),
         @Transient var profile: SkyblockProfile? = null,
         @Transient var allProfiles: List<SkyblockProfile>? = null,
@@ -95,7 +96,11 @@ data class SkyblockResponse(
 
     data class PlayerData(
         val experience: Map<String, Double> = emptyMap(),
-        val perks: Map<String, Int> = emptyMap()
+        val perks: Map<String, Any> = emptyMap()
+    )
+
+    data class JacobsContest(
+        val perks: Map<String, Any> = emptyMap()
     )
 
     data class SlayerData(

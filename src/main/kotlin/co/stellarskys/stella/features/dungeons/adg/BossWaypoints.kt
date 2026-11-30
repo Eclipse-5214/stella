@@ -39,7 +39,7 @@ object BossWaypoints: Feature("bossWP", island = SkyBlockIsland.THE_CATACOMBS) {
         }
 
         bind.onPress {
-            if (!editing) return@onPress
+            if (!editing || !Dungeon.inBoss) return@onPress
             val hitresult = client.hitResult as? BlockHitResult ?: return@onPress
 
             Chronos.Tick post {
