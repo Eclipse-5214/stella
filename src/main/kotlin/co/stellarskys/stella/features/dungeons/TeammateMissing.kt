@@ -1,10 +1,10 @@
 package co.stellarskys.stella.features.dungeons
 
 import co.stellarskys.stella.annotations.Module
+import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.events.core.ChatEvent
 import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.utils.Utils
-import co.stellarskys.stella.api.dungeons.Dungeon
 import net.minecraft.sounds.SoundEvents
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 

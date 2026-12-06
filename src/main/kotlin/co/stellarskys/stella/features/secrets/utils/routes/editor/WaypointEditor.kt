@@ -18,14 +18,14 @@ import net.minecraft.core.BlockPos
 class WaypointEditor(val pos: BlockPos) : Aperture("Add Custom Waypoint") {
     private val nvg get() = LuminaV2
     private val mouse = Zenith.Mouse
-    private val mx get() = mouse.rawX.toFloat() / ConfigUI.Companion.UI_SCALE
-    private val my get() = mouse.rawY.toFloat() / ConfigUI.Companion.UI_SCALE
+    private val mx get() = mouse.rawX.toFloat() / ConfigUI.UI_SCALE
+    private val my get() = mouse.rawY.toFloat() / ConfigUI.UI_SCALE
 
     private val dialogPanel = object : ParentElement() {
         override fun render(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
             width = DIALOG_W; height = DIALOG_H
-            x = (rez.windowWidth / ConfigUI.Companion.UI_SCALE) / 2f - DIALOG_W / 2f
-            y = (rez.windowHeight / ConfigUI.Companion.UI_SCALE) / 2f - DIALOG_H / 2f
+            x = (rez.windowWidth / ConfigUI.UI_SCALE) / 2f - DIALOG_W / 2f
+            y = (rez.windowHeight / ConfigUI.UI_SCALE) / 2f - DIALOG_H / 2f
 
             nvg.push()
             nvg.translate(x, y)
@@ -82,7 +82,7 @@ class WaypointEditor(val pos: BlockPos) : Aperture("Add Custom Waypoint") {
         context.fill(0, 0, width, height, 0x90000000.toInt())
         context.drawLumina(false) {
             nvg.push()
-            nvg.scale(ConfigUI.Companion.UI_SCALE, ConfigUI.Companion.UI_SCALE)
+            nvg.scale(ConfigUI.UI_SCALE, ConfigUI.UI_SCALE)
             dialogPanel.render(context, mx, my, tickDelta)
             nvg.pop()
         }

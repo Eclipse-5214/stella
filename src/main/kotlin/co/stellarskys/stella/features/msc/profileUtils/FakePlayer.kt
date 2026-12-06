@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.PlayerModelPart
 import net.minecraft.world.entity.player.PlayerSkin
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.component.ResolvableProfile
-import java.util.UUID
+import java.util.*
 import java.util.concurrent.CompletableFuture
 
 class FakePlayer(val profile: GameProfile, val armor: List<ItemStack> = listOf()): RemotePlayer(client.level!!, profile) {

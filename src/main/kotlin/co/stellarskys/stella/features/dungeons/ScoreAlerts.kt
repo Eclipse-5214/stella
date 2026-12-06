@@ -1,11 +1,11 @@
 package co.stellarskys.stella.features.dungeons
 
 import co.stellarskys.stella.annotations.Module
+import co.stellarskys.stella.api.handlers.Signal
 import co.stellarskys.stella.events.core.DungeonEvent
 import co.stellarskys.stella.features.Feature
-import co.stellarskys.stella.api.handlers.Signal
-import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.Utils
+import co.stellarskys.stella.utils.config
 import net.minecraft.sounds.SoundEvents
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 

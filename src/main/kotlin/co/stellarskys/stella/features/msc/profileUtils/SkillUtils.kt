@@ -6,7 +6,7 @@ import co.stellarskys.stella.utils.config
 import com.google.gson.JsonObject
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import java.util.Locale
+import java.util.*
 
 object SkillUtils {
     private const val BASE_URL = "https://api.hypixel.net/v2/resources/skyblock/skills"

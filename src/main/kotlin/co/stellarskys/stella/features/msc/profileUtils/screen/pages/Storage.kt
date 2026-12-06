@@ -2,20 +2,20 @@ package co.stellarskys.stella.features.msc.profileUtils.screen.pages
 
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
+import co.stellarskys.stella.api.horizon.mc.addTo
 import co.stellarskys.stella.api.hypixel.SkyblockResponse
 import co.stellarskys.stella.api.zenith.client
 import co.stellarskys.stella.features.msc.ProfileViewer
 import co.stellarskys.stella.features.msc.profileUtils.screen.Page
 import co.stellarskys.stella.features.msc.profileUtils.screen.SearchBar
 import co.stellarskys.stella.utils.render.Render2D.width
-import co.stellarskys.stella.api.horizon.mc.addTo
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items
-import tech.thatgravyboat.skyblockapi.utils.extentions.getLore
 import tech.thatgravyboat.skyblockapi.api.datatype.DataTypes
 import tech.thatgravyboat.skyblockapi.api.repo.apis.SkyBlockItemsRepo
 import tech.thatgravyboat.skyblockapi.utils.extentions.get
+import tech.thatgravyboat.skyblockapi.utils.extentions.getLore
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 import java.awt.Color
 

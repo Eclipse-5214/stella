@@ -1,19 +1,19 @@
 package co.stellarskys.stella.api.dungeons.utils
 
-import co.stellarskys.stella.events.EventBus
-import co.stellarskys.stella.events.core.PacketEvent
-import co.stellarskys.stella.events.core.TickEvent
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.dungeons.map.MapScanner
 import co.stellarskys.stella.api.dungeons.utils.ScanUtils.roomDoorCombinedSize
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.api.zenith.world
-import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
+import co.stellarskys.stella.events.EventBus
+import co.stellarskys.stella.events.core.PacketEvent
+import co.stellarskys.stella.events.core.TickEvent
 import net.minecraft.network.protocol.game.ClientboundMapItemDataPacket
 import net.minecraft.world.item.MapItem
 import net.minecraft.world.level.saveddata.maps.MapDecoration
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData
+import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 
 object MapUtils {
     val MapDecoration.mapX get() = (this.x() + 128) shr 1

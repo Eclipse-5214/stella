@@ -1,8 +1,5 @@
 package co.stellarskys.stella.features.stellanav.render
 
-import co.stellarskys.stella.features.stellanav.Map
-import co.stellarskys.stella.utils.render.Render2D
-import co.stellarskys.stella.utils.render.Render2D.width
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.dungeons.players.DungeonPlayer
 import co.stellarskys.stella.api.dungeons.score.DungeonScore
@@ -10,11 +7,14 @@ import co.stellarskys.stella.api.dungeons.score.MimicTrigger
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.events.EventBus
 import co.stellarskys.stella.events.core.TickEvent
+import co.stellarskys.stella.features.stellanav.Map
+import co.stellarskys.stella.utils.render.Render2D
+import co.stellarskys.stella.utils.render.Render2D.width
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import tech.thatgravyboat.skyblockapi.platform.pushPop
 import tech.thatgravyboat.skyblockapi.platform.scale
-import java.util.UUID
+import java.util.*
 import kotlin.math.PI
 
 object MapRenderer {

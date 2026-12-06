@@ -1,12 +1,12 @@
 package co.stellarskys.stella.features.msc
 
 import co.stellarskys.stella.annotations.Module
+import co.stellarskys.stella.api.handlers.Capsule
 import co.stellarskys.stella.events.core.ChatEvent
 import co.stellarskys.stella.events.core.GuiEvent
 import co.stellarskys.stella.events.core.TablistEvent
 import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.hud.HUDManager
-import co.stellarskys.stella.api.handlers.Capsule
 import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render2D
 import net.minecraft.client.gui.GuiGraphicsExtractor

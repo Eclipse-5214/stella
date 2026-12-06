@@ -6,7 +6,7 @@ import co.stellarskys.stella.events.core.ConfigEvent
 import co.stellarskys.stella.events.core.LocationEvent
 import co.stellarskys.stella.features.Feature
 import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback
-import java.util.ServiceLoader
+import java.util.*
 import java.util.concurrent.ConcurrentHashMap
 
 object FeatureManager {

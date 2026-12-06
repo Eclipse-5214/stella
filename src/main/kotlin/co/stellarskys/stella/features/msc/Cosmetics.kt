@@ -9,7 +9,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.util.FormattedCharSequence
 import java.awt.Color
-import java.util.WeakHashMap
+import java.util.*
 
 @Module
 object Cosmetics : Feature("cosmetics") {

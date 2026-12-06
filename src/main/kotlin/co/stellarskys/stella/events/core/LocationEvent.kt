@@ -1,8 +1,8 @@
 package co.stellarskys.stella.events.core
 
+import co.stellarskys.stella.api.events.Event
 import net.hypixel.data.region.Environment
 import net.hypixel.data.type.ServerType
-import co.stellarskys.stella.api.events.Event
 import tech.thatgravyboat.skyblockapi.api.area.dungeon.DungeonFloor
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockArea
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland

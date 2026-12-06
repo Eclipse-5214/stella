@@ -1,7 +1,7 @@
 package co.stellarskys.stella.events.core
 
-import com.mojang.blaze3d.vertex.PoseStack
 import co.stellarskys.stella.api.events.Event
+import com.mojang.blaze3d.vertex.PoseStack
 import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.core.BlockPos
 import net.minecraft.world.phys.shapes.VoxelShape

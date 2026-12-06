@@ -1,11 +1,11 @@
 package co.stellarskys.stella.api.config.ui.elements
 
-import co.stellarskys.stella.utils.Utils
-import co.stellarskys.stella.api.horizon.animation.AnimType
 import co.stellarskys.stella.api.config.core.Toggle
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
 import co.stellarskys.stella.api.config.ui.base.ConfigBase
+import co.stellarskys.stella.api.horizon.animation.AnimType
+import co.stellarskys.stella.utils.Utils
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import java.awt.Color
 

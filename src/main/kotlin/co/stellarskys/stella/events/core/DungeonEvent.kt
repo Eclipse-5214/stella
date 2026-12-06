@@ -86,11 +86,11 @@ sealed class DungeonEvent {
     }
 
     sealed class Score {
-        class On270() : Event()
-        class On300() : Event()
-        class PrinceDead() : Event()
-        class MimicDead() : Event()
-        class AllCrypts() : Event()
+        class On270 : Event()
+        class On300 : Event()
+        class PrinceDead : Event()
+        class MimicDead : Event()
+        class AllCrypts : Event()
     }
 
     class PhaseChange(val phase: Phases.F7): Event()

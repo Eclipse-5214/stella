@@ -1,5 +1,6 @@
 package co.stellarskys.stella.api.hypixel
 
+import com.google.gson.JsonElement
 import com.google.gson.annotations.SerializedName
 import com.mojang.util.UndashedUuid
 import net.minecraft.nbt.NbtAccounter
@@ -7,11 +8,10 @@ import net.minecraft.nbt.NbtIo
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.data.SkyBlockRarity
 import tech.thatgravyboat.skyblockapi.api.remote.hypixel.legacyStack
-import java.util.UUID
+import java.util.*
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.jvm.optionals.getOrNull
-import com.google.gson.JsonElement
 
 data class SkyblockResponse(
     val success: Boolean = false,

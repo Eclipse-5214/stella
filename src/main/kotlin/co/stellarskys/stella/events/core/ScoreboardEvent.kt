@@ -1,8 +1,8 @@
 package co.stellarskys.stella.events.core
 
+import co.stellarskys.stella.api.events.Event
 import net.minecraft.network.chat.Component
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
-import co.stellarskys.stella.api.events.Event
 
 sealed class ScoreboardEvent {
     class UpdateTitle(

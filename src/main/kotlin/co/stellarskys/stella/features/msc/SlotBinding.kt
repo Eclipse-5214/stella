@@ -3,10 +3,14 @@ package co.stellarskys.stella.features.msc
 import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.api.config.core.Keybind
 import co.stellarskys.stella.api.config.ui.Palette
-import co.stellarskys.stella.api.zenith.*
+import co.stellarskys.stella.api.zenith.Zenith
+import co.stellarskys.stella.api.zenith.client
+import co.stellarskys.stella.api.zenith.gui
+import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.events.core.GuiEvent
 import co.stellarskys.stella.features.Feature
-import co.stellarskys.stella.features.msc.lockUtils.*
+import co.stellarskys.stella.features.msc.lockUtils.LockRegistry
+import co.stellarskys.stella.features.msc.lockUtils.playLockSound
 import co.stellarskys.stella.mixins.accessors.AccessorContainer
 import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render2D
@@ -15,8 +19,6 @@ import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.inventory.Slot
 import java.awt.Color
-import kotlin.collections.first
-import kotlin.collections.isNullOrEmpty
 
 @Module
 object SlotBinding: Feature("slotLocking.bind", true) {

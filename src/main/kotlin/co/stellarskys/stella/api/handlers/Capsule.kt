@@ -8,9 +8,9 @@ import com.google.gson.reflect.TypeToken
 import net.fabricmc.loader.api.FabricLoader
 import java.awt.Color
 import java.io.File
-import kotlin.reflect.KProperty
 import java.lang.reflect.Type
 import java.math.BigDecimal
+import kotlin.reflect.KProperty
 
 class Capsule<T: Any>(fileName: String, private val defaultObject: T, private val typeToken: TypeToken<T>? = null) {
     constructor(fileName: String, defaultObject: T) : this(fileName, defaultObject, null)

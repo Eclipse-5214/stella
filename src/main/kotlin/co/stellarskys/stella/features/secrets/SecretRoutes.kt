@@ -1,28 +1,19 @@
 package co.stellarskys.stella.features.secrets
 
 import co.stellarskys.stella.annotations.Module
-import co.stellarskys.stella.events.core.DungeonEvent
-import co.stellarskys.stella.events.core.GuiEvent
-import co.stellarskys.stella.events.core.RenderEvent
-import co.stellarskys.stella.features.Feature
-import co.stellarskys.stella.features.secrets.utils.routes.RoutePlayer
-import co.stellarskys.stella.features.secrets.utils.routes.RouteRecorder
-import co.stellarskys.stella.features.secrets.utils.routes.RouteRegistry
-import co.stellarskys.stella.features.secrets.utils.routes.StepData
-import co.stellarskys.stella.features.secrets.utils.routes.WaypointData
-import co.stellarskys.stella.features.secrets.utils.routes.WaypointType
-import co.stellarskys.stella.hud.HUDManager
-import co.stellarskys.stella.utils.Utils
-import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.api.config.core.Keybind
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.dungeons.map.Room
 import co.stellarskys.stella.api.dungeons.utils.Checkmark
 import co.stellarskys.stella.api.zenith.world
-import co.stellarskys.stella.events.core.ChatEvent
-import co.stellarskys.stella.events.core.LocationEvent
+import co.stellarskys.stella.events.core.*
+import co.stellarskys.stella.features.Feature
+import co.stellarskys.stella.features.secrets.utils.routes.*
 import co.stellarskys.stella.features.secrets.utils.waypoints.SecretData
 import co.stellarskys.stella.features.secrets.utils.waypoints.SecretsRegistry
+import co.stellarskys.stella.hud.HUDManager
+import co.stellarskys.stella.utils.Utils
+import co.stellarskys.stella.utils.config
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import java.awt.Color
 
@@ -56,7 +47,7 @@ object SecretRoutes: Feature("secretRoutes", island = SkyBlockIsland.THE_CATACOM
     private var currentRoom: Room? = null
     private val currentStep: StepData? get() = route.getOrNull(stepIndex)
     private val firstStep: Boolean get() = route.indexOf(currentStep) == 0
-    private val currentSecret: WaypointData? get() = currentStep?.waypoints?.firstOrNull() { it.type in WaypointType.SECRET }
+    private val currentSecret: WaypointData? get() = currentStep?.waypoints?.firstOrNull { it.type in WaypointType.SECRET }
 
     init {
         HUDManager.registerCustom(rHudName, 100, 110, RouteRecorder::hudPreview, "secretRoutes.recordingHud", setOf("secretRoutes.recordingHud.minimized"))

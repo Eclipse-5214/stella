@@ -2,10 +2,9 @@ package co.stellarskys.stella.features.msc.profileUtils.screen
 
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
-import co.stellarskys.stella.api.horizon.mc.BaseElement
 import co.stellarskys.stella.api.horizon.animation.AnimType
+import co.stellarskys.stella.api.horizon.mc.BaseElement
 import co.stellarskys.stella.api.hypixel.SkyblockResponse
-import co.stellarskys.stella.api.zenith.client
 import co.stellarskys.stella.features.msc.profileUtils.PvScreen
 import co.stellarskys.stella.utils.Utils
 import net.minecraft.client.gui.GuiGraphicsExtractor

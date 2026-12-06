@@ -9,7 +9,10 @@ import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.events.core.GuiEvent
 import co.stellarskys.stella.events.core.PlayerEvent
 import co.stellarskys.stella.features.Feature
-import co.stellarskys.stella.features.msc.lockUtils.*
+import co.stellarskys.stella.features.msc.lockUtils.LockRegistry
+import co.stellarskys.stella.features.msc.lockUtils.isBadMenu
+import co.stellarskys.stella.features.msc.lockUtils.playBlockSound
+import co.stellarskys.stella.features.msc.lockUtils.playLockSound
 import co.stellarskys.stella.mixins.accessors.AccessorContainer
 import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render2D

@@ -10,10 +10,10 @@ import co.stellarskys.stella.hud.HUDManager
 import co.stellarskys.stella.utils.config
 import com.mojang.blaze3d.platform.NativeImage
 import net.fabricmc.loader.api.FabricLoader
-import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.resources.Identifier
+import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import java.awt.Color
 import java.nio.file.Files
 

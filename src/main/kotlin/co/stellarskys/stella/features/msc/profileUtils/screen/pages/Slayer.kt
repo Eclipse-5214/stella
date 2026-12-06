@@ -3,9 +3,9 @@ package co.stellarskys.stella.features.msc.profileUtils.screen.pages
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.handlers.Signal.onHover
 import co.stellarskys.stella.api.hypixel.SkyblockResponse
+import co.stellarskys.stella.features.msc.profileUtils.NetworthUtils.toReadable
 import co.stellarskys.stella.features.msc.profileUtils.SlayerUtils
 import co.stellarskys.stella.features.msc.profileUtils.screen.Page
-import co.stellarskys.stella.features.msc.profileUtils.NetworthUtils.toReadable
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack

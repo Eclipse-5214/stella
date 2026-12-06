@@ -4,9 +4,13 @@ import co.stellarskys.stella.Stella
 import co.stellarskys.stella.api.zenith.client
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import java.net.URI
-import java.net.http.*
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.nio.file.Path
 import java.time.Duration
 import kotlin.coroutines.resume

@@ -3,27 +3,23 @@ package co.stellarskys.stella.features.secrets.utils.routes
 import co.stellarskys.stella.Stella
 import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.api.config.core.Keybind
-import co.stellarskys.stella.events.EventBus
-import co.stellarskys.stella.events.core.DungeonEvent
-import co.stellarskys.stella.events.core.RenderEvent
-import co.stellarskys.stella.events.core.SoundEvent
-import co.stellarskys.stella.events.core.TickEvent
-import co.stellarskys.stella.features.secrets.SecretRoutes
-import co.stellarskys.stella.hud.HUDManager
-import co.stellarskys.stella.api.handlers.Signal
-import co.stellarskys.stella.utils.Utils.calcDistanceSq
-import co.stellarskys.stella.utils.render.Render2D
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.dungeons.map.Room
 import co.stellarskys.stella.api.dungeons.utils.RoomRegistry
 import co.stellarskys.stella.api.handlers.Chronos
+import co.stellarskys.stella.api.handlers.Signal
 import co.stellarskys.stella.api.zenith.client
 import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.api.zenith.world
-import co.stellarskys.stella.events.core.LocationEvent
+import co.stellarskys.stella.events.EventBus
+import co.stellarskys.stella.events.core.*
+import co.stellarskys.stella.features.secrets.SecretRoutes
 import co.stellarskys.stella.features.secrets.utils.routes.editor.WaypointEditor
+import co.stellarskys.stella.hud.HUDManager
+import co.stellarskys.stella.utils.Utils.calcDistanceSq
 import co.stellarskys.stella.utils.config
+import co.stellarskys.stella.utils.render.Render2D
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.core.BlockPos
 import net.minecraft.sounds.SoundEvents
@@ -32,7 +28,6 @@ import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 import java.awt.Color
 import java.util.concurrent.CopyOnWriteArrayList
-import kotlin.collections.setOf
 
 @Module
 object RouteRecorder {

@@ -3,9 +3,10 @@ package co.stellarskys.stella.features.msc.profileUtils
 import co.stellarskys.stella.api.hypixel.SkyblockResponse
 import co.stellarskys.stella.api.zenith.Aperture
 import co.stellarskys.stella.api.zenith.gui
-import co.stellarskys.stella.features.msc.profileUtils.screen.pages.*
 import co.stellarskys.stella.features.msc.profileUtils.screen.Page
 import co.stellarskys.stella.features.msc.profileUtils.screen.ProfileDropdown
+import co.stellarskys.stella.features.msc.profileUtils.screen.pages.*
+import co.stellarskys.stella.features.msc.profileUtils.screen.pages.Collection
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 class PvScreen private constructor(

@@ -111,7 +111,7 @@ class BossWaypointEditor(
         context.fill(0, 0, width, height, 0x90000000.toInt())
         context.drawLumina(false) {
             nvg.push()
-            nvg.scale(ConfigUI.Companion.UI_SCALE, ConfigUI.Companion.UI_SCALE)
+            nvg.scale(ConfigUI.UI_SCALE, ConfigUI.UI_SCALE)
             dialogPanel.render(context, mx, my, tickDelta)
             nvg.pop()
         }

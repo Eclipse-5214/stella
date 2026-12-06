@@ -2,11 +2,11 @@ package co.stellarskys.stella.hud
 
 import co.stellarskys.stella.api.zenith.Aperture
 import co.stellarskys.stella.api.zenith.Zenith.Keys
-import net.minecraft.client.gui.GuiGraphicsExtractor
 import co.stellarskys.stella.hud.HUDManager.customRenderers
 import co.stellarskys.stella.utils.render.Render2D
 import co.stellarskys.stella.utils.render.Render2D.height
 import co.stellarskys.stella.utils.render.Render2D.width
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import java.awt.Color
 
 class HUDEditor : Aperture("HUD Editor") {

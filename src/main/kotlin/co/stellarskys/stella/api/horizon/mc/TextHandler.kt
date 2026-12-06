@@ -3,11 +3,11 @@ package co.stellarskys.stella.api.horizon.mc
 import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.api.handlers.Chronos.millis
 import co.stellarskys.stella.api.zenith.Zenith
-import co.stellarskys.stella.api.zenith.client
-import net.minecraft.client.gui.GuiGraphicsExtractor
 import co.stellarskys.stella.api.zenith.Zenith.Keys
 import co.stellarskys.stella.api.zenith.Zenith.Keys.isCtrlDown
 import co.stellarskys.stella.api.zenith.Zenith.Keys.isShiftDown
+import co.stellarskys.stella.api.zenith.client
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import java.awt.Color
 import kotlin.math.abs
 

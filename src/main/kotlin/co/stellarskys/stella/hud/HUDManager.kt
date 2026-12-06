@@ -4,9 +4,6 @@ import co.stellarskys.stella.api.handlers.Capsule
 import com.google.gson.reflect.TypeToken
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import tech.thatgravyboat.skyblockapi.platform.pushPop
-import kotlin.collections.component1
-import kotlin.collections.component2
-import kotlin.collections.set
 
 object HUDManager {
     val elements = mutableMapOf<String, HUDElement>()

@@ -1,11 +1,11 @@
 package co.stellarskys.stella.api.config.ui.base
 
-import co.stellarskys.stella.utils.Utils
 import co.stellarskys.stella.api.config.core.ConfigSubcategory
 import co.stellarskys.stella.api.config.ui.ConfigUI
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.horizon.nvg.ParentElement
 import co.stellarskys.stella.api.zenith.Zenith
+import co.stellarskys.stella.utils.Utils
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import java.awt.Color
 

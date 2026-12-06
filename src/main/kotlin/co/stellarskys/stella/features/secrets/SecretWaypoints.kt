@@ -1,19 +1,21 @@
 package co.stellarskys.stella.features.secrets
 
 import co.stellarskys.stella.annotations.Module
-import co.stellarskys.stella.events.core.RenderEvent
-import co.stellarskys.stella.features.Feature
-import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.dungeons.utils.Checkmark
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.api.zenith.world
 import co.stellarskys.stella.events.core.ChatEvent
 import co.stellarskys.stella.events.core.DungeonEvent
-import co.stellarskys.stella.events.core.DungeonEvent.Secrets.Type.*
+import co.stellarskys.stella.events.core.DungeonEvent.Secrets.Type.LEVER
+import co.stellarskys.stella.events.core.DungeonEvent.Secrets.Type.RED_SKULL
+import co.stellarskys.stella.events.core.RenderEvent
+import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.features.secrets.utils.routes.RouteRecorder
-import co.stellarskys.stella.features.secrets.utils.waypoints.*
+import co.stellarskys.stella.features.secrets.utils.waypoints.SecretData
+import co.stellarskys.stella.features.secrets.utils.waypoints.SecretsRegistry
 import co.stellarskys.stella.utils.Utils
+import co.stellarskys.stella.utils.config
 import net.minecraft.core.BlockPos
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 
@@ -64,7 +66,7 @@ object SecretWaypoints: Feature("secretWaypoints", island = SkyBlockIsland.THE_C
 
         findList(data).find { coord ->
             val coordPos = coord.toBlockPos()
-            val realPos = room.getRealCoord(coordPos);
+            val realPos = room.getRealCoord(coordPos)
             predicate(CoordType(coordPos, realPos, coord))
         }?.collected = collect
     }

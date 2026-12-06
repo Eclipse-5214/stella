@@ -1,14 +1,14 @@
 package co.stellarskys.stella.features.dungeons
 
 import co.stellarskys.stella.annotations.Module
+import co.stellarskys.stella.api.dungeons.Dungeon
+import co.stellarskys.stella.events.core.GuiEvent
 import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.hud.HUDManager
 import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render2D
-import co.stellarskys.stella.api.dungeons.Dungeon
-import co.stellarskys.stella.events.core.GuiEvent
-import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 
 
 @Module

@@ -3,18 +3,16 @@ package co.stellarskys.stella.features.stellanav
 import co.stellarskys.stella.Stella
 import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.api.dungeons.Dungeon
-import co.stellarskys.stella.events.core.DungeonEvent
-import co.stellarskys.stella.features.Feature
-import co.stellarskys.stella.api.handlers.Signal
-import co.stellarskys.stella.api.handlers.Signal.onHover
 import co.stellarskys.stella.api.dungeons.players.DungeonPlayer
 import co.stellarskys.stella.api.handlers.Chronos
+import co.stellarskys.stella.api.handlers.Signal
+import co.stellarskys.stella.api.handlers.Signal.onHover
 import co.stellarskys.stella.api.hypixel.HypixelApi
+import co.stellarskys.stella.events.core.DungeonEvent
 import co.stellarskys.stella.events.core.LocationEvent
+import co.stellarskys.stella.features.Feature
 import net.minecraft.network.chat.Component
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
-import kotlin.collections.MutableMap
-import kotlin.let
 
 @Module
 object DungeonBreakdown: Feature("dungeonBreakdown", island = SkyBlockIsland.THE_CATACOMBS) {

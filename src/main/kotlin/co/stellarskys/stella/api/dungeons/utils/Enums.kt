@@ -1,7 +1,7 @@
 package co.stellarskys.stella.api.dungeons.utils
 
-import co.stellarskys.stella.features.stellanav.Map
 import co.stellarskys.stella.api.dungeons.Dungeon
+import co.stellarskys.stella.features.stellanav.Map
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
 import net.minecraft.world.item.Items

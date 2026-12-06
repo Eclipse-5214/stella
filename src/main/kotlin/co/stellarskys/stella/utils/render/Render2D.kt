@@ -15,16 +15,17 @@ import net.minecraft.network.chat.MutableComponent
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
 import org.joml.Matrix3x2f
-import java.awt.Color
-import java.util.Optional
-import java.util.UUID
 import tech.thatgravyboat.skyblockapi.platform.PlayerSkin
 import tech.thatgravyboat.skyblockapi.platform.pushPop
 import tech.thatgravyboat.skyblockapi.platform.texture
 import tech.thatgravyboat.skyblockapi.platform.textureUrl
 import tech.thatgravyboat.skyblockapi.utils.extentions.stripColor
 import tech.thatgravyboat.skyblockapi.utils.text.TextUtils.splitLines
-import kotlin.math.*
+import java.awt.Color
+import java.util.*
+import kotlin.math.atan2
+import kotlin.math.ceil
+import kotlin.math.hypot
 
 object Render2D {
     private val textureCache = mutableMapOf<UUID, PlayerSkin>()

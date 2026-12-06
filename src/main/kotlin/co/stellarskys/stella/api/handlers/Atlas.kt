@@ -1,7 +1,10 @@
 package co.stellarskys.stella.api.handlers
 
 import com.mojang.brigadier.CommandDispatcher
-import com.mojang.brigadier.arguments.*
+import com.mojang.brigadier.arguments.ArgumentType
+import com.mojang.brigadier.arguments.BoolArgumentType
+import com.mojang.brigadier.arguments.IntegerArgumentType
+import com.mojang.brigadier.arguments.StringArgumentType
 import com.mojang.brigadier.builder.ArgumentBuilder
 import com.mojang.brigadier.builder.LiteralArgumentBuilder
 import com.mojang.brigadier.builder.RequiredArgumentBuilder
@@ -38,7 +41,7 @@ open class Atlas(val name: String, vararg val aliases: String) {
         }
     }
 
-    inner class ArgBuilder() {
+    inner class ArgBuilder {
         fun string(name: String = "", vararg suggestions: String) = string(name, suggestions.toList())
         fun string(name: String = "", suggestions: List<String>? = null) = ArgumentData(name, StringArgumentType.word(), suggestions).also { pendingArgs.add(it) }
         fun greedy(name: String = "") = ArgumentData(name, StringArgumentType.greedyString()).also { pendingArgs.add(it) }

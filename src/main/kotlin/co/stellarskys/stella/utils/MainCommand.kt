@@ -10,12 +10,12 @@ import co.stellarskys.stella.api.handlers.Signal
 import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.features.dungeons.JoinInfo
+import co.stellarskys.stella.features.dungeons.adg.editor.BossWaypointManager
 import co.stellarskys.stella.features.msc.ProfileViewer
 import co.stellarskys.stella.features.msc.buttonUtils.ButtonLayoutEditor
 import co.stellarskys.stella.features.msc.lockUtils.LockRegistry
 import co.stellarskys.stella.features.secrets.utils.routes.RouteRecorder
 import co.stellarskys.stella.hud.HUDEditor
-import co.stellarskys.stella.features.dungeons.adg.editor.BossWaypointManager
 
 @Command
 object MainCommand : Atlas("stella", "sta", "sa") {

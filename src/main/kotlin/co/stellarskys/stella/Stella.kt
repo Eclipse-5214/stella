@@ -4,11 +4,13 @@ import co.stellarskys.stella.api.horizon.animation.DeltaTracker
 import co.stellarskys.stella.api.luminav2.render.LuminaV2PipRenderer
 import co.stellarskys.stella.managers.FeatureManager
 import co.stellarskys.stella.utils.config
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import net.fabricmc.api.ClientModInitializer
+import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry
 import org.apache.logging.log4j.LogManager
 import org.apache.logging.log4j.Logger
-import kotlinx.coroutines.*
-import net.fabricmc.fabric.api.client.rendering.v1.PictureInPictureRendererRegistry
 
 object Stella: ClientModInitializer {
     @JvmStatic val LOGGER: Logger = LogManager.getLogger("stella")

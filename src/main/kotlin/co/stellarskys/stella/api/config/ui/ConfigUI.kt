@@ -1,11 +1,11 @@
 package co.stellarskys.stella.api.config.ui
 
-import co.stellarskys.stella.hud.HUDEditor
-import co.stellarskys.stella.utils.Utils
-import co.stellarskys.stella.api.horizon.animation.AnimType
 import co.stellarskys.stella.api.config.core.*
-import co.stellarskys.stella.api.config.ui.base.*
+import co.stellarskys.stella.api.config.ui.base.Panel
+import co.stellarskys.stella.api.config.ui.base.Subcategory
+import co.stellarskys.stella.api.config.ui.base.Tooltip
 import co.stellarskys.stella.api.config.ui.elements.*
+import co.stellarskys.stella.api.horizon.animation.AnimType
 import co.stellarskys.stella.api.horizon.nvg.BaseElement
 import co.stellarskys.stella.api.horizon.nvg.ParentElement
 import co.stellarskys.stella.api.horizon.nvg.TextHandler
@@ -14,8 +14,10 @@ import co.stellarskys.stella.api.luminav2.types.GradientType
 import co.stellarskys.stella.api.luminav2.types.LuminaImage
 import co.stellarskys.stella.api.luminav2.types.LuminaSvg
 import co.stellarskys.stella.api.zenith.*
-import net.minecraft.client.renderer.texture.DynamicTexture
+import co.stellarskys.stella.hud.HUDEditor
+import co.stellarskys.stella.utils.Utils
 import net.minecraft.client.gui.GuiGraphicsExtractor
+import net.minecraft.client.renderer.texture.DynamicTexture
 import tech.thatgravyboat.skyblockapi.platform.texture
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 

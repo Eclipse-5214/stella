@@ -5,9 +5,9 @@ import co.stellarskys.stella.api.config.ui.Palette.withAlpha
 import co.stellarskys.stella.api.horizon.mc.ParentElement
 import co.stellarskys.stella.api.horizon.mc.TextHandler
 import co.stellarskys.stella.api.horizon.mc.addTo
-import net.minecraft.client.gui.GuiGraphicsExtractor
 import co.stellarskys.stella.api.zenith.Zenith.Keys
 import co.stellarskys.stella.api.zenith.Zenith.Keys.isCtrlDown
+import net.minecraft.client.gui.GuiGraphicsExtractor
 import tech.thatgravyboat.skyblockapi.platform.pushPop
 
 class SearchBar : ParentElement() {

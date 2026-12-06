@@ -1,16 +1,13 @@
 package co.stellarskys.stella.api.config.ui.elements
 
-import co.stellarskys.stella.utils.Utils
-import co.stellarskys.stella.utils.Utils.toHex
-import co.stellarskys.stella.api.horizon.animation.AnimType
 import co.stellarskys.stella.api.config.core.ColorPicker
-import co.stellarskys.stella.api.config.ui.ConfigUI
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
 import co.stellarskys.stella.api.config.ui.base.ConfigSub
-import co.stellarskys.stella.api.horizon.nvg.BaseElement
 import co.stellarskys.stella.api.horizon.nvg.TextBox
 import co.stellarskys.stella.api.luminav2.types.GradientType
+import co.stellarskys.stella.utils.Utils
+import co.stellarskys.stella.utils.Utils.toHex
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import java.awt.Color
 

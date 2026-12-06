@@ -1,11 +1,11 @@
 package co.stellarskys.stella.features.msc
 
 import co.stellarskys.stella.annotations.Module
+import co.stellarskys.stella.api.astrum.Astrum
+import co.stellarskys.stella.api.orbit.Orbit.toVec3
 import co.stellarskys.stella.events.core.RenderEvent
 import co.stellarskys.stella.features.Feature
-import co.stellarskys.stella.api.orbit.Orbit.toVec3
 import co.stellarskys.stella.utils.config
-import co.stellarskys.stella.api.astrum.Astrum
 import java.awt.Color
 
 @Module

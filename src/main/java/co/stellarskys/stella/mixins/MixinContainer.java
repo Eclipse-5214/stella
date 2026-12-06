@@ -18,7 +18,7 @@ public class MixinContainer {
     @Shadow protected int leftPos;
     @Shadow protected int topPos;
     @Final @Shadow protected int imageWidth;
-    @Final @Shadow protected int imageHeight;;
+    @Final @Shadow protected int imageHeight;
 
     @Inject(method = "extractContents", at = @At("TAIL"))
     public void onRenderContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a, CallbackInfo ci) {

@@ -1,8 +1,8 @@
 package co.stellarskys.stella.features.dungeons
 
 import co.stellarskys.stella.annotations.Command
-import co.stellarskys.stella.api.handlers.Signal
 import co.stellarskys.stella.api.handlers.Atlas
+import co.stellarskys.stella.api.handlers.Signal
 
 @Command
 object FunnyCommand: Atlas("dn") {

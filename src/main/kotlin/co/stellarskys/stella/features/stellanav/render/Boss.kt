@@ -1,10 +1,10 @@
 package co.stellarskys.stella.features.stellanav.render
 
 import co.stellarskys.stella.Stella
-import co.stellarskys.stella.features.stellanav.Map
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.dungeons.players.DungeonPlayerManager
 import co.stellarskys.stella.api.zenith.player
+import co.stellarskys.stella.features.stellanav.Map
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import net.fabricmc.loader.api.FabricLoader

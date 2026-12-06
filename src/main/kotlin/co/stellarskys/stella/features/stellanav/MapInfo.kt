@@ -3,8 +3,8 @@ package co.stellarskys.stella.features.stellanav
 import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.events.core.GuiEvent
 import co.stellarskys.stella.features.Feature
-import co.stellarskys.stella.hud.HUDManager
 import co.stellarskys.stella.features.stellanav.render.MapRenderer
+import co.stellarskys.stella.hud.HUDManager
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import tech.thatgravyboat.skyblockapi.platform.pushPop

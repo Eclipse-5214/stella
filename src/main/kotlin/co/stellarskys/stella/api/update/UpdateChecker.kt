@@ -12,7 +12,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import net.fabricmc.loader.api.Version
 import net.minecraft.SharedConstants
-import net.minecraft.network.chat.*
+import net.minecraft.network.chat.ClickEvent
+import net.minecraft.network.chat.Component
+import net.minecraft.network.chat.Style
 import java.net.URI
 import java.time.Instant
 import kotlin.time.Duration.Companion.milliseconds

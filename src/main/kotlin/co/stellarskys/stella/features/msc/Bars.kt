@@ -1,20 +1,20 @@
 package co.stellarskys.stella.features.msc
 
 import co.stellarskys.stella.annotations.Module
-import co.stellarskys.stella.events.core.GuiEvent
-import co.stellarskys.stella.features.Feature
-import co.stellarskys.stella.hud.HUDManager
 import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.api.handlers.Chronos.millis
 import co.stellarskys.stella.api.handlers.Flare
 import co.stellarskys.stella.api.handlers.Spark
 import co.stellarskys.stella.api.luminav2.LuminaV2
+import co.stellarskys.stella.events.core.ChatEvent
+import co.stellarskys.stella.events.core.GuiEvent
+import co.stellarskys.stella.features.Feature
+import co.stellarskys.stella.hud.HUDManager
 import co.stellarskys.stella.utils.Utils
 import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render2D
-import co.stellarskys.stella.utils.render.Render2D.width
-import co.stellarskys.stella.events.core.ChatEvent
 import co.stellarskys.stella.utils.render.Render2D.drawLumina
+import co.stellarskys.stella.utils.render.Render2D.width
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
 import tech.thatgravyboat.skyblockapi.api.profile.StatsAPI

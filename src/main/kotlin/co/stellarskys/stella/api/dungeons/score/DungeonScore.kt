@@ -1,11 +1,13 @@
 package co.stellarskys.stella.api.dungeons.score
 
-import co.stellarskys.stella.events.EventBus
-import co.stellarskys.stella.events.core.*
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.dungeons.utils.Checkmark
 import co.stellarskys.stella.api.handlers.Flare
 import co.stellarskys.stella.api.handlers.Spark
+import co.stellarskys.stella.events.EventBus
+import co.stellarskys.stella.events.core.DungeonEvent
+import co.stellarskys.stella.events.core.ScoreboardEvent
+import co.stellarskys.stella.events.core.TablistEvent
 import co.stellarskys.stella.utils.config
 import tech.thatgravyboat.skyblockapi.api.area.dungeon.DungeonFloor
 import tech.thatgravyboat.skyblockapi.api.data.MayorPerks
@@ -96,7 +98,7 @@ object DungeonScore {
         had270 = false; had300 = false; hadCrypts = false; MimicTrigger.reset()
         dungeonSeconds = 0; secretsFound = 0; secretsFoundPercent = 0.0; crypts = 0
         completedRooms = 0; teamDeaths = 0; clearedPercent = 0; secretsPercentNeeded = 1.0
-        openedRooms = 0; milestone = "⓿"; hasSpiritPet = true; puzzlePenalty = 0;
+        openedRooms = 0; milestone = "⓿"; hasSpiritPet = true; puzzlePenalty = 0
         puzzleCount = 0; currentFloor = null
     }
 

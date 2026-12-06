@@ -1,9 +1,9 @@
 package co.stellarskys.stella.features.dungeons
 
 import co.stellarskys.stella.annotations.Module
+import co.stellarskys.stella.api.handlers.Signal
 import co.stellarskys.stella.events.core.ChatEvent
 import co.stellarskys.stella.features.Feature
-import co.stellarskys.stella.api.handlers.Signal
 import co.stellarskys.stella.utils.config
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 

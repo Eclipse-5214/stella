@@ -2,8 +2,8 @@
 
 package co.stellarskys.stella.events.core
 
-import net.minecraft.network.protocol.Packet
 import co.stellarskys.stella.api.events.Event
+import net.minecraft.network.protocol.Packet
 
 abstract class PacketEvent {
     class Received(

@@ -2,10 +2,10 @@ package co.stellarskys.stella.mixins;
 
 import co.stellarskys.stella.events.EventBus;
 import co.stellarskys.stella.events.core.EntityEvent;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

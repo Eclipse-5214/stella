@@ -1,15 +1,17 @@
 package co.stellarskys.stella.api.dungeons
 
 import co.stellarskys.stella.annotations.Module
-import co.stellarskys.stella.events.EventBus
-import co.stellarskys.stella.events.core.*
-import co.stellarskys.stella.utils.*
-import co.stellarskys.stella.api.dungeons.map.*
+import co.stellarskys.stella.api.dungeons.map.Door
+import co.stellarskys.stella.api.dungeons.map.Room
+import co.stellarskys.stella.api.dungeons.map.WorldScanner
 import co.stellarskys.stella.api.dungeons.players.DungeonPlayerManager
-import co.stellarskys.stella.api.dungeons.score.*
+import co.stellarskys.stella.api.dungeons.score.DungeonScore
 import co.stellarskys.stella.api.dungeons.utils.*
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.api.zenith.world
+import co.stellarskys.stella.events.EventBus
+import co.stellarskys.stella.events.core.*
+import co.stellarskys.stella.utils.config
 import net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket
 import net.minecraft.world.entity.ambient.Bat
@@ -21,7 +23,6 @@ import tech.thatgravyboat.skyblockapi.api.area.dungeon.DungeonFloor
 import tech.thatgravyboat.skyblockapi.api.data.MayorPerks
 import tech.thatgravyboat.skyblockapi.api.location.LocationAPI
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
-import tech.thatgravyboat.skyblockapi.platform.properties
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 import java.awt.Color
 

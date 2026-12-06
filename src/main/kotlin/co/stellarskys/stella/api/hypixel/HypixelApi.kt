@@ -2,11 +2,11 @@ package co.stellarskys.stella.api.hypixel
 
 import co.stellarskys.stella.Stella
 import co.stellarskys.stella.annotations.Module
-import co.stellarskys.stella.events.EventBus
-import co.stellarskys.stella.events.core.LocationEvent
-import co.stellarskys.stella.api.handlers.Quasar
 import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.api.handlers.Chronos.millis
+import co.stellarskys.stella.api.handlers.Quasar
+import co.stellarskys.stella.events.EventBus
+import co.stellarskys.stella.events.core.LocationEvent
 import net.hypixel.modapi.HypixelModAPI
 import net.hypixel.modapi.fabric.event.HypixelModAPICallback
 import net.hypixel.modapi.packet.impl.clientbound.ClientboundHelloPacket

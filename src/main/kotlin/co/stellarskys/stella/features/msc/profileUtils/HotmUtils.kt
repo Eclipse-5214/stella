@@ -1,11 +1,11 @@
 package co.stellarskys.stella.features.msc.profileUtils
 
-import co.stellarskys.stella.utils.Utils
 import co.stellarskys.stella.api.hypixel.SkyblockResponse
-import net.minecraft.world.item.ItemStack
+import co.stellarskys.stella.utils.Utils
 import net.minecraft.core.registries.BuiltInRegistries
-import net.minecraft.resources.Identifier
 import net.minecraft.network.chat.Component
+import net.minecraft.resources.Identifier
+import net.minecraft.world.item.ItemStack
 import kotlin.jvm.optionals.getOrNull
 
 enum class NodeType {

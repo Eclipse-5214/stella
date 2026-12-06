@@ -12,8 +12,7 @@ import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.repo.apis.SkyBlockItemsRepo
-import java.util.Locale
-import kotlin.collections.sumOf
+import java.util.*
 
 class Cata(
     name: String,
@@ -71,7 +70,7 @@ class Cata(
         ren2d.drawHollowRect(context, x, y, 110, 185, 1, Palette.Purple)
         ren2d.drawString(context, "§b§nClass Levels", x + 5, y + 5)
 
-        DungeonClass.Companion.valid.forEachIndexed { i, dClass ->
+        DungeonClass.valid.forEachIndexed { i, dClass ->
             val exp = member.dungeons.classes[dClass.name.lowercase(Locale.ROOT)]?.experience ?: 0.0
             val level = calculateLevel(exp)
             val comp = Component.literal(dClass.displayName).color(dClass.color?.rgb ?: -1).append("§7: §6${level.first}")
@@ -82,7 +81,7 @@ class Cata(
     }
 
     private fun drawFloorLogs(context: GuiGraphicsExtractor, x: Int, y: Int) = with(member.dungeons) {
-        val avgC = DungeonClass.Companion.valid.sumOf { Dungeon.calculateDungeonLevel(classes[it.name.lowercase(Locale.ROOT)]?.experience ?: 0.0) }.let { if (DungeonClass.Companion.valid.isNotEmpty()) it / DungeonClass.Companion.valid.size else 0.0 }
+        val avgC = DungeonClass.valid.sumOf { Dungeon.calculateDungeonLevel(classes[it.name.lowercase(Locale.ROOT)]?.experience ?: 0.0) }.let { if (DungeonClass.valid.isNotEmpty()) it / DungeonClass.valid.size else 0.0 }
 
         ren2d.drawHollowRect(context, x, y, 105, 45, 1, Palette.Purple)
         ren2d.drawString(context, "§bSecrets§7: §e$secrets", x + 5, y + 6)
