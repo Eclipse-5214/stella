@@ -8,21 +8,14 @@ import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
 import net.minecraft.client.Camera
 import net.minecraft.client.gui.Font
+import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.rendertype.RenderType
+import net.minecraft.network.chat.Component
 import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
 import java.awt.Color
-
-//? if < 26.2 {
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource
-//? } else {
-/*import net.minecraft.client.gui.font.TextRenderable
-import net.minecraft.client.renderer.SubmitNodeCollector
-import net.minecraft.network.chat.Component
-*///? }
-
 
 @Module
 object Astrum {
@@ -35,21 +28,13 @@ object Astrum {
     private val lineQueue = mutableListOf<QueuedLine>()
     private val textQueue = mutableListOf<QueuedText>()
 
-    //? if < 26.2 {
-    private lateinit var buffers: BufferSource
-    //? }
     private lateinit var cam: Camera
 
     init {
         EventBus.on<RenderEvent.World.Last> { event ->
             if (lineQueue.isEmpty() && textQueue.isEmpty() && outlineVoxelQueue.isEmpty() && filledVoxelQueue.isEmpty()) return@on
-            cam = client.gameRenderer /*? if < 26.2 { */ .mainCamera /*? } else { */ /*.mainCamera() *//*? } */
-            //? if < 26.2 {
-            buffers = client.renderBuffers().bufferSource()
-            flush(event.matrices)
-            //? } else {
-            /*flush(event.matrices, event.collector)
-            *///? }
+            cam = client.gameRenderer.mainCamera()
+            flush(event.matrices, event.collector)
         }
     }
 
@@ -76,61 +61,13 @@ object Astrum {
         textQueue.add(QueuedText(text, pos, color, scale, shadow, depth, bgColor))
     }
 
-    // Actually rendering
-    //? if < 26.2 {
-    fun flush(pose: PoseStack) {
-        val pos = cam.position()
-        pose.pushPose()
-        pose.translate(-pos.x, -pos.y, -pos.z)
-        val poseEntry = pose.last()
-
-        if (outlineVoxelQueue.isNotEmpty()) {
-            val (depth, noDepth) = outlineVoxelQueue.partition { it.depth }
-            renderVoxelBatch(depth, AstrumLayers.getLines(true), poseEntry) { b, p, v ->
-                addVoxelOutlineVertices(b, p, v)
-            }
-            renderVoxelBatch(noDepth, AstrumLayers.getLines(false), poseEntry) { b, p, v ->
-                addVoxelOutlineVertices(b, p, v)
-            }
-        }
-
-        if (filledVoxelQueue.isNotEmpty()) {
-            val (depth, noDepth) = filledVoxelQueue.partition { it.depth }
-            renderVoxelBatch(depth, AstrumLayers.getFilled(true), poseEntry) { b, p, v ->
-                addVoxelFillVertices(b, p, v)
-            }
-            renderVoxelBatch(noDepth, AstrumLayers.getFilled(false), poseEntry) { b, p, v ->
-                addVoxelFillVertices(b, p, v)
-            }
-        }
-
-        if (lineQueue.isNotEmpty()) {
-            val (depth, noDepth) = lineQueue.partition { it.depth }
-            depth.groupBy { it.width }.forEach { (_, lines) ->
-                renderLineBatch(lines, AstrumLayers.getLines(true), poseEntry)
-            }
-            noDepth.groupBy { it.width }.forEach { (_, lines) ->
-                renderLineBatch(lines, AstrumLayers.getLines(false), poseEntry)
-            }
-        }
-
-        if (textQueue.isNotEmpty()) renderTextBatch(textQueue, pose)
-        pose.popPose()
-        buffers.endBatch()
-
-        lineQueue.clear()
-        textQueue.clear()
-        outlineVoxelQueue.clear()
-        filledVoxelQueue.clear()
-    }
-    //? } else {
-    /*fun flush(pose: PoseStack, collector: SubmitNodeCollector) {
+    fun flush(pose: PoseStack, collector: SubmitNodeCollector) {
         val pos = cam.position()
         pose.pushPose()
         pose.translate(-pos.x, -pos.y, -pos.z)
 
         if (outlineVoxelQueue.isNotEmpty()) {
-            val (depth, noDepth) = outlineVoxelQueue.partition { it.depth }
+            val [depth, noDepth] = outlineVoxelQueue.partition { it.depth }
             renderVoxelBatch(depth, AstrumLayers.getLines(true), pose, collector) { b, p, v ->
                 addVoxelOutlineVertices(b, p, v)
             }
@@ -140,7 +77,7 @@ object Astrum {
         }
 
         if (filledVoxelQueue.isNotEmpty()) {
-            val (depth, noDepth) = filledVoxelQueue.partition { it.depth }
+            val [depth, noDepth] = filledVoxelQueue.partition { it.depth }
             renderVoxelBatch(depth, AstrumLayers.getFilled(true), pose, collector) { b, p, v ->
                 addVoxelFillVertices(b, p, v)
             }
@@ -150,7 +87,7 @@ object Astrum {
         }
 
         if (lineQueue.isNotEmpty()) {
-            val (depth, noDepth) = lineQueue.partition { it.depth }
+            val [depth, noDepth] = lineQueue.partition { it.depth }
             depth.groupBy { it.width }.forEach { (_, lines) ->
                 renderLineBatch(lines, AstrumLayers.getLines(true), pose, collector)
             }
@@ -169,22 +106,8 @@ object Astrum {
         outlineVoxelQueue.clear()
         filledVoxelQueue.clear()
     }
-    *///? }
 
-    // Batch Renderers
-    //? if < 26.2 {
     fun renderVoxelBatch(
-        batch: List<QueuedVoxel>,
-        layer: RenderType,
-        pose: PoseStack.Pose,
-        processor: (buffer: VertexConsumer, pose: PoseStack.Pose, QueuedVoxel) -> Unit
-    ) {
-        if (batch.isEmpty()) return
-        val buffer = buffers.getBuffer(layer)
-        batch.forEach { processor(buffer, pose, it) }
-    }
-    //? } else {
-    /*fun renderVoxelBatch(
         batch: List<QueuedVoxel>,
         layer: RenderType,
         pose: PoseStack,
@@ -196,20 +119,8 @@ object Astrum {
             batch.forEach { processor(buffer, poseEntry, it) }
         }
     }
-    *///? }
 
-    //? if < 26.2 {
     fun renderLineBatch(
-        batch: List<QueuedLine>,
-        layer: RenderType,
-        pose: PoseStack.Pose
-    ) {
-        if (batch.isEmpty()) return
-        val buffer = buffers.getBuffer(layer)
-        batch.forEach { addLineVertices(buffer, pose, it) }
-    }
-    //? } else {
-    /*fun renderLineBatch(
         batch: List<QueuedLine>,
         layer: RenderType,
         pose: PoseStack,
@@ -220,40 +131,8 @@ object Astrum {
             batch.forEach { addLineVertices(buffer, poseEntry, it) }
         }
     }
-    *///? }
 
-    //? if < 26.2 {
-    fun renderTextBatch(batch: List<QueuedText>, pose: PoseStack) {
-        if (batch.isEmpty()) return
-        val font = client.font
-        val source = client.renderBuffers().bufferSource()
-
-        batch.forEach { queued ->
-            pose.pushPose()
-            pose.translate(queued.pos.x, queued.pos.y, queued.pos.z)
-            pose.mulPose(cam.rotation())
-            val s = queued.scale * 0.025f
-            pose.scale(s, -s, s)
-            val textWidth = font.width(queued.text)
-            val xOffset = -textWidth / 2f
-            val matrix = pose.last().pose()
-
-            font.drawInBatch(
-                queued.text,
-                xOffset, 0f,
-                queued.color,
-                queued.shadow,
-                matrix,
-                source,
-                if (queued.depth) Font.DisplayMode.NORMAL else Font.DisplayMode.SEE_THROUGH,
-                queued.bgColor,
-                0xF000F0
-            )
-            pose.popPose()
-        }
-    }
-    //? } else {
-    /*fun renderTextBatch(batch: List<QueuedText>, pose: PoseStack, collector: SubmitNodeCollector) {
+    fun renderTextBatch(batch: List<QueuedText>, pose: PoseStack, collector: SubmitNodeCollector) {
         if (batch.isEmpty()) return
         val font = client.font
 
@@ -277,7 +156,6 @@ object Astrum {
             pose.popPose()
         }
     }
-    *///? }
 
     // Vertex Processors
     fun addVoxelOutlineVertices(buffer: VertexConsumer, pose: PoseStack.Pose, queued: QueuedVoxel) {

@@ -7,10 +7,7 @@ import co.stellarskys.stella.api.dungeons.score.DungeonScore
 import co.stellarskys.stella.api.handlers.Atlas
 import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.api.handlers.Signal
-import co.stellarskys.stella.api.luminav2.types.LuminaFont
-import co.stellarskys.stella.api.luminav2.types.LuminaFont.*
-import co.stellarskys.stella.api.luminav2.types.GlyphAtlas
-import co.stellarskys.stella.api.zenith.client
+import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.features.dungeons.JoinInfo
 import co.stellarskys.stella.features.msc.ProfileViewer
@@ -20,17 +17,13 @@ import co.stellarskys.stella.features.secrets.utils.routes.RouteRecorder
 import co.stellarskys.stella.hud.HUDEditor
 import co.stellarskys.stella.features.dungeons.adg.editor.BossWaypointManager
 
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.setScreen
-*///? }
-
 @Command
 object MainCommand : Atlas("stella", "sta", "sa") {
     init {
         literal("hud") {
             runs {
                 Chronos.Tick post {
-                    client.setScreen(HUDEditor())
+                    gui.setScreen(HUDEditor())
                 }
             }
         }
@@ -38,7 +31,7 @@ object MainCommand : Atlas("stella", "sta", "sa") {
         literal("buttons") {
             runs {
                 Chronos.Tick post {
-                    client.setScreen(ButtonLayoutEditor())
+                    gui.setScreen(ButtonLayoutEditor())
                 }
             }
         }
@@ -46,7 +39,7 @@ object MainCommand : Atlas("stella", "sta", "sa") {
         literal("bosswp") {
             runs {
                 Chronos.Tick post {
-                    client.setScreen(BossWaypointManager())
+                    gui.setScreen(BossWaypointManager())
                 }
             }
         }

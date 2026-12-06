@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.blaze3d.platform.Window
 import net.minecraft.client.Camera
 import net.minecraft.client.Minecraft
+import net.minecraft.client.gui.Gui
 import net.minecraft.client.multiplayer.ClientLevel
 import net.minecraft.client.player.LocalPlayer
 import net.minecraft.client.renderer.texture.TextureManager
@@ -15,11 +16,12 @@ object Zenith {
     @JvmStatic val client: Minecraft get() = Minecraft.getInstance()
     @JvmStatic val player: LocalPlayer? get() = client.player
     @JvmStatic val world: ClientLevel? get() = client.level
+    @JvmStatic val gui: Gui get() = client.gui
     @JvmStatic val textureManager: TextureManager get() = client.textureManager
     @JvmStatic val resourceManager: ResourceManager get() = client.resourceManager
     @JvmStatic val window: Window get() = client.window
     @JvmStatic val windowHandle: Long get() = window.handle()
-    @JvmStatic val cam: Camera get() = client.gameRenderer /*? if < 26.2 { */ .mainCamera /*? } else { */ /*.mainCamera() *//*? } */
+    @JvmStatic val cam: Camera get() = client.gameRenderer.mainCamera()
 
     object Mouse {
         @JvmStatic val rawX: Double get() = client.mouseHandler.xpos()

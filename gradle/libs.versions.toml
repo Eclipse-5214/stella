@@ -1,22 +1,21 @@
 [versions]
-loom = "1.17-SNAPSHOT"
-kotlin = "2.4.0"
-ksp = "2.3.9"
+loom = "1.19-SNAPSHOT"
+kotlin = "2.5.0"
+ksp = "2.3.15"
 
 devauth = "1.2.2"
 
-fabric-loader = "0.19.3"
-fabric-language-kotlin = "1.14.1+kotlin.2.4.20"
-fabric-api-26-1 = "0.155.3+26.1.2"
-fabric-api-26-2 = "0.160.0+26.2"
-fabric-api-26-3 = "0.160.7+26.3"
+fabric-loader = "0.20.1"
+fabric-language-kotlin = "1.14.4+kotlin.2.5.0"
+fabric-api-26-2 = "0.161.1+26.2"
+fabric-api-26-3 = "0.168.0+26.3"
 
-jsvg = "2.1.0"
+jsvg = "2.2.0"
 
-skyblock-api = "4.2.43"
+skyblock-api = "4.3.4"
 
 hypixel-modapi = "1.0.2"
-hypixel-modapi-fabric = "1.0.2+build.1+mc26.1"
+hypixel-modapi-fabric = "1.0.3+build.1+mc26.1"
 
 [libraries]
 ksp-api = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
@@ -25,7 +24,6 @@ fabric-loader = { module = "net.fabricmc:fabric-loader", version.ref = "fabric-l
 fabric-language-kotlin = { module = "net.fabricmc:fabric-language-kotlin", version.ref = "fabric-language-kotlin" }
 
 devauth = { module = "me.djtheredstoner:DevAuth-fabric", version.ref = "devauth" }
-fabric-api-26-1 = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api-26-1" }
 fabric-api-26-2 = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api-26-2" }
 fabric-api-26-3 = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api-26-3" }
 

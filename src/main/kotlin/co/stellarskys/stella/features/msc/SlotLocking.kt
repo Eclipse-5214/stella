@@ -4,7 +4,7 @@ import co.stellarskys.stella.Stella
 import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.api.config.core.Keybind
 import co.stellarskys.stella.api.dungeons.Dungeon
-import co.stellarskys.stella.api.zenith.client
+import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.events.core.GuiEvent
 import co.stellarskys.stella.events.core.PlayerEvent
@@ -18,10 +18,6 @@ import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ContainerInput
 import java.awt.Color
-
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.screen
-*///? }
 
 @Module
 object SlotLocking: Feature("slotLocking", true) {
@@ -37,7 +33,7 @@ object SlotLocking: Feature("slotLocking", true) {
         on<GuiEvent.Container.SlotClick> { event ->
             val profile = LockRegistry.getActiveProfile()
             val slot = event.slot
-            val screen = client.screen as? AbstractContainerScreen<*> ?: return@on
+            val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@on
 
             if (slot != null && slot.container is Inventory) {
                 val locked = profile.isSlotLocked(slot.containerSlot)
@@ -76,7 +72,7 @@ object SlotLocking: Feature("slotLocking", true) {
         }
 
         lockKb.onPress {
-            val screen = client.screen as? AccessorContainer ?: return@onPress
+            val screen = gui.screen() as? AccessorContainer ?: return@onPress
             val slot = screen.hoveredSlot ?: return@onPress
             if (slot.container !is Inventory) return@onPress
             val index = slot.containerSlot
@@ -94,7 +90,7 @@ object SlotLocking: Feature("slotLocking", true) {
         }
 
         protectKb.onPress {
-            val screen = client.screen as? AccessorContainer ?: return@onPress
+            val screen = gui.screen() as? AccessorContainer ?: return@onPress
             val slot = screen.hoveredSlot ?: return@onPress
             if (slot.container !is Inventory) return@onPress
             val item = slot.item
@@ -114,7 +110,7 @@ object SlotLocking: Feature("slotLocking", true) {
         }
 
         on<GuiEvent.Container.AfterContent> { event ->
-            val screen = client.screen as? AbstractContainerScreen<*> ?: return@on
+            val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@on
             val profile = LockRegistry.getActiveProfile()
 
             for (slot in screen.menu.slots) {

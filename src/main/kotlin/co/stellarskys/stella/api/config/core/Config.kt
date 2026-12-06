@@ -7,17 +7,13 @@ import co.stellarskys.stella.utils.Utils
 import co.stellarskys.stella.utils.Utils.toHex
 import co.stellarskys.stella.api.config.ui.ConfigUI
 import co.stellarskys.stella.api.handlers.Chronos
-import co.stellarskys.stella.api.zenith.client
+import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.events.core.ConfigEvent
 import com.google.gson.*
 import java.awt.Color
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.reflect.KProperty
-
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.setScreen
-*///? }
 
 class Config(
     val modID: String,
@@ -50,7 +46,7 @@ class Config(
     // UI functions
     fun open() {
         if(configUI == null) configUI = ConfigUI(categories, this)
-        Chronos.Tick post { client.setScreen(configUI) }
+        Chronos.Tick post { gui.setScreen(configUI) }
     }
 
     // Helper functions
@@ -133,7 +129,7 @@ class Config(
     }
 
     private fun fromJson(json: JsonObject) {
-        elementMap.forEach { (id, element) ->
+        elementMap.forEach { [id, element] ->
             val jsonValue = findInJson(json, id) ?: return@forEach
 
             val newValue: Any? = when (val current = element.value) {

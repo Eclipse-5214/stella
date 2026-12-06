@@ -1,16 +1,11 @@
 package co.stellarskys.stella.api.config.core
 
 import co.stellarskys.stella.Stella
-import co.stellarskys.stella.api.zenith.client
 import co.stellarskys.stella.events.EventBus
 import co.stellarskys.stella.events.core.KeyEvent
 import java.awt.Color
 import kotlin.properties.ReadWriteProperty
 import kotlin.reflect.KProperty
-
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.screen
-*///? }
 
 open class ConfigCategory(val name: String, val config: Config) {
     val subcategories = mutableMapOf<String, ConfigSubcategory>()

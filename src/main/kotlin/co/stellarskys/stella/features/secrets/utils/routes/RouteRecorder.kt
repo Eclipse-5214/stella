@@ -18,6 +18,7 @@ import co.stellarskys.stella.api.dungeons.map.Room
 import co.stellarskys.stella.api.dungeons.utils.RoomRegistry
 import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.api.zenith.client
+import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.api.zenith.world
 import co.stellarskys.stella.events.core.LocationEvent
@@ -32,10 +33,6 @@ import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 import java.awt.Color
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.collections.setOf
-
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.setScreen
-*///? }
 
 @Module
 object RouteRecorder {
@@ -291,7 +288,7 @@ object RouteRecorder {
         val hitresult = client.hitResult as? BlockHitResult ?: return
 
         Chronos.Tick post {
-            client.setScreen(WaypointEditor(hitresult.blockPos))
+            gui.setScreen(WaypointEditor(hitresult.blockPos))
         }
     }
 

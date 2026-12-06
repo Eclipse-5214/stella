@@ -92,7 +92,7 @@ class Room(
     }
 
     fun scan() = apply {
-        realComponents.forEach { (x, z) ->
+        realComponents.forEach { [x, z] ->
             if (height == null) height = WorldScanUtils.getHighestY(x, z)
             val core = WorldScanUtils.getCore(x, z)
             if (cores.add(core) && roomData == null) {
@@ -130,7 +130,7 @@ class Room(
 
         if (type == RoomType.FAIRY) {
             rotation = 0
-            val (x, z) = realComponents.first()
+            val [x, z] = realComponents.first()
             corner = BlockPos(x - hs, h, z - hs)
             return@apply
         }
@@ -140,17 +140,17 @@ class Room(
         val minZ = components.minOf { it.second }
         val maxZ = components.maxOf { it.second }
 
-        components.firstNotNullOfOrNull { (cx, cz) ->
+        components.firstNotNullOfOrNull { [cx, cz] ->
             OFFSETS.indices.firstOrNull { i ->
                 val isX = if (i == 0 || i == 3) cx == minX else cx == maxX
                 val isZ = if (i == 0 || i == 1) cz == minZ else cz == maxZ
                 if (!isX || !isZ) return@firstOrNull false
 
-                val (nx, nz) = WorldScanUtils.componentToRealCoords(cx, cz).let { it.first + OFFSETS[i].first to it.second + OFFSETS[i].second }
-                WorldScanUtils.isChunkLoaded(nx, h, nz) && Orbit.getBlockStateAt(nx, h, nz)?.`is`( /*? if < 26.2 { */ Blocks.BLUE_TERRACOTTA /*?} else {*/ /*Blocks.DYED_TERRACOTTA.blue *//*?}*/) == true
+                val [nx, nz] = WorldScanUtils.componentToRealCoords(cx, cz).let { it.first + OFFSETS[i].first to it.second + OFFSETS[i].second }
+                WorldScanUtils.isChunkLoaded(nx, h, nz) && Orbit.getBlockStateAt(nx, h, nz)?.`is`(Blocks.DYED_TERRACOTTA.blue) == true
             }?.let { i ->
                 rotation = i * 90
-                val (rx, rz) = WorldScanUtils.componentToRealCoords(cx, cz)
+                val [rx, rz] = WorldScanUtils.componentToRealCoords(cx, cz)
                 corner = BlockPos(rx + OFFSETS[i].first, h, rz + OFFSETS[i].second)
             }
         }

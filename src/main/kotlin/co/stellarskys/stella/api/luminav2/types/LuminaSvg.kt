@@ -1,7 +1,7 @@
 package co.stellarskys.stella.api.luminav2.types
 
 import co.stellarskys.stella.Stella
-import co.stellarskys.stella.api.zenith.Zenith
+import co.stellarskys.stella.api.zenith.resourceManager
 import com.github.weisj.jsvg.parser.LoaderContext
 import com.github.weisj.jsvg.parser.SVGLoader
 import com.github.weisj.jsvg.view.ViewBox
@@ -17,13 +17,11 @@ import java.net.URI
 class LuminaSvg(native: NativeImage): LuminaImage(native, FilterMode.LINEAR) {
     companion object {
         fun fromResource(path: String, scale: Float = 4f): LuminaSvg = fromResource(Identifier.fromNamespaceAndPath(Stella.NAMESPACE, path), scale)
-        fun fromResource(resource: Identifier, scale: Float = 4f): LuminaSvg {
-            val stream = Zenith.resourceManager.getResource(resource)
+        fun fromResource(resource: Identifier, scale: Float = 4f): LuminaSvg =
+            resourceManager.getResource(resource)
                 .orElseThrow { RuntimeException("Image not found: $resource") }
                 .open()
-
-            return fromStream(stream, scale)
-        }
+                .use { fromStream(it, scale) }
 
         fun fromBytes(bytes: ByteArray, scale: Float = 4f): LuminaSvg = ByteArrayInputStream(bytes).use { stream -> fromStream(stream, scale) }
 

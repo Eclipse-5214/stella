@@ -22,7 +22,6 @@ import net.minecraft.world.level.saveddata.maps.MapDecorationTypes
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData
 import kotlin.time.Duration
 
-
 object MapScanner {
     data class RoomClearInfo(
         val time: Duration,
@@ -141,7 +140,7 @@ object MapScanner {
 
 
     private fun checkRoomAdjacency(room: Room, cx: Int, cz: Int, x: Int, z: Int, colors: ByteArray) {
-        for ((dx, dz) in ScanUtils.mapDirections) {
+        for ([dx, dz] in ScanUtils.mapDirections) {
             val doorCx = cx + dx
             val doorCz = cz + dz
             if (doorCx % 2 == 0 && doorCz % 2 == 0) continue

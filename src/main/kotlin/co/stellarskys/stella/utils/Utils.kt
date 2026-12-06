@@ -13,8 +13,6 @@ import net.minecraft.sounds.SoundEvent
 import java.awt.Color
 import kotlin.math.max
 import kotlin.math.sqrt
-import kotlin.properties.ReadWriteProperty
-import kotlin.reflect.KProperty
 
 object Utils {
     fun calcDistanceSq(pos1: BlockPos, pos2: BlockPos) = calcDistanceSq(Triple(pos1.x, pos1.y, pos1.z), Triple(pos2.x, pos2.y, pos2.z))
@@ -89,13 +87,8 @@ object Utils {
     }
 
     fun alert(title: Component, sound: SoundEvent? = null, volume: Float = 1f, pitch: Float = 1f) {
-        //? if < 26.2 {
-         client.gui.setTimes(0, 20, 5)
-           client.gui.setTitle(title)
-         //? } else {
-        /*client.gui.hud.setTimes(0 ,20, 5)
+        client.gui.hud.setTimes(0 ,20, 5)
         client.gui.hud.setTitle(title)
-        *///? }
 
         if (sound == null) return
         player?.playSound(sound, volume, pitch)

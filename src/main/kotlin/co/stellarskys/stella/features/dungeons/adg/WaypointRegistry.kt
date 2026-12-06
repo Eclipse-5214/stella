@@ -3,13 +3,10 @@ package co.stellarskys.stella.features.dungeons.adg
 import co.stellarskys.stella.api.dungeons.utils.DungeonClass
 import co.stellarskys.stella.api.dungeons.utils.Phases
 import co.stellarskys.stella.api.handlers.Capsule
+import co.stellarskys.stella.api.zenith.center
 import co.stellarskys.stella.utils.render.Render3D
 import net.minecraft.core.BlockPos
 import java.awt.Color
-
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.center
-*///? }
 
 object WaypointRegistry {
     val waypoints = Capsule("boss_waypoints", WaypointData())

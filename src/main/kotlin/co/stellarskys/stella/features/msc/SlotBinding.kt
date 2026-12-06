@@ -10,7 +10,6 @@ import co.stellarskys.stella.features.msc.lockUtils.*
 import co.stellarskys.stella.mixins.accessors.AccessorContainer
 import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render2D
-import com.mojang.blaze3d.platform.InputConstants
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ContainerInput
@@ -18,10 +17,6 @@ import net.minecraft.world.inventory.Slot
 import java.awt.Color
 import kotlin.collections.first
 import kotlin.collections.isNullOrEmpty
-
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.screen
-*///? }
 
 @Module
 object SlotBinding: Feature("slotLocking.bind", true) {
@@ -49,7 +44,7 @@ object SlotBinding: Feature("slotLocking.bind", true) {
         on<GuiEvent.Container.SlotClick> { event ->
             val profile = LockRegistry.getActiveProfile()
             val slot = event.slot
-            val screen = client.screen as? AbstractContainerScreen<*> ?: return@on
+            val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@on
             if (event.type != ContainerInput.QUICK_MOVE || slot == null || slot.container !is Inventory) return@on
 
             val srcIdx = slot.containerSlot
@@ -76,7 +71,7 @@ object SlotBinding: Feature("slotLocking.bind", true) {
         }
 
         on<GuiEvent.Container.AfterContent> { event ->
-            val screen = client.screen as? AbstractContainerScreen<*> ?: return@on
+            val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@on
             val profile = LockRegistry.getActiveProfile()
             val hovered = (screen as AccessorContainer).hoveredSlot
             val slotPosMap = mutableMapOf<Int, Pair<Int, Int>>()
@@ -141,7 +136,7 @@ object SlotBinding: Feature("slotLocking.bind", true) {
         bindKb.onPress {
             if (!isEnabled()) return@onPress
             isBinding = true
-            val screen = client.screen as? AccessorContainer ?: return@onPress
+            val screen = gui.screen() as? AccessorContainer ?: return@onPress
             val slot = screen.hoveredSlot ?: return@onPress
             if (slot.container !is Inventory) return@onPress
 
@@ -156,7 +151,7 @@ object SlotBinding: Feature("slotLocking.bind", true) {
             val sourceSlot = currentHeldSlot ?: return@onRelease
             currentHeldSlot = null
 
-            val screen = client.screen as? AccessorContainer ?: return@onRelease
+            val screen = gui.screen() as? AccessorContainer ?: return@onRelease
             val targetSlot = screen.hoveredSlot ?: return@onRelease
             if (targetSlot.container !is Inventory) return@onRelease
 

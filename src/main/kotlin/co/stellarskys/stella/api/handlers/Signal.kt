@@ -2,16 +2,13 @@ package co.stellarskys.stella.api.handlers
 
 import co.stellarskys.stella.Stella
 import co.stellarskys.stella.api.zenith.client
+import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.api.zenith.player
 import net.minecraft.network.chat.Component
 import net.minecraft.network.chat.HoverEvent
 import net.minecraft.network.chat.MutableComponent
 import net.minecraft.network.chat.TextColor
 import kotlin.math.roundToInt
-
-//? if > 26.1 {
-/*import co.stellarskys.stella.api.zenith.chat
-*///?}
 
 object Signal {
     const val LINE = "---------------------------------------------"
@@ -28,7 +25,7 @@ object Signal {
 
     @JvmStatic
     fun fakeMessage(message: Component) {
-        client.gui.chat.addClientSystemMessage(message)
+        gui.hud.chat.addClientSystemMessage(message)
     }
 
     @JvmStatic

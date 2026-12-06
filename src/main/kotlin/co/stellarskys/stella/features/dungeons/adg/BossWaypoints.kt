@@ -8,6 +8,7 @@ import co.stellarskys.stella.api.dungeons.utils.DungeonClass
 import co.stellarskys.stella.api.dungeons.utils.Phases
 import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.api.zenith.client
+import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.events.core.DungeonEvent
 import co.stellarskys.stella.events.core.RenderEvent
 import co.stellarskys.stella.features.Feature
@@ -15,10 +16,6 @@ import co.stellarskys.stella.features.dungeons.adg.editor.BossWaypointEditor
 import co.stellarskys.stella.utils.config
 import net.minecraft.world.phys.BlockHitResult
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
-
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.setScreen
-*///? }
 
 @Module
 object BossWaypoints: Feature("bossWP", island = SkyBlockIsland.THE_CATACOMBS) {
@@ -43,7 +40,7 @@ object BossWaypoints: Feature("bossWP", island = SkyBlockIsland.THE_CATACOMBS) {
             val hitresult = client.hitResult as? BlockHitResult ?: return@onPress
 
             Chronos.Tick post {
-                client.setScreen(BossWaypointEditor(hitresult.blockPos, Phases.currentPhase, dclass))
+                gui.setScreen(BossWaypointEditor(hitresult.blockPos, Phases.currentPhase, dclass))
             }
         }
     }

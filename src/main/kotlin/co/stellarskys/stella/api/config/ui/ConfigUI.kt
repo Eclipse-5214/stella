@@ -301,7 +301,7 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
         if (searchHandler.mouseClicked(mx, my, button)) return true
 
         if (editHudHovered()) {
-            client.setScreen(HUDEditor())
+            gui.setScreen(HUDEditor())
             return true
         }
 

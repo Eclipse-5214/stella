@@ -4,12 +4,9 @@ import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render3D
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.dungeons.map.Room
+import co.stellarskys.stella.api.zenith.center
 import net.minecraft.world.phys.Vec3
 import java.awt.Color
-
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.center
-*///? }
 
 object RoutePlayer {
     val text by config.property<Boolean>("secretRoutes.text")

@@ -7,7 +7,7 @@ import co.stellarskys.stella.api.handlers.Signal
 import co.stellarskys.stella.api.luminav2.LuminaV2
 import co.stellarskys.stella.utils.render.Render2D
 import co.stellarskys.stella.api.zenith.Zenith
-import co.stellarskys.stella.api.zenith.client
+import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.utils.render.Render2D.drawLumina
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
@@ -21,17 +21,13 @@ import tech.thatgravyboat.skyblockapi.api.repo.apis.SkyBlockItemsRepo
 import java.io.File
 import kotlin.jvm.optionals.getOrNull
 
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.screen
-*///? }
-
 object ButtonManager {
     private val buttons = mutableListOf<StellaButton>()
     private val buttonFile: File get() = File("${Stella.PATH}/buttons.json")
 
     val width get()  = Zenith.Res.scaledWidth.toFloat()
     val height get() = Zenith.Res.scaledHeight.toFloat()
-    val isPlayerInv get() = client.screen is InventoryScreen
+    val isPlayerInv get() = gui.screen() is InventoryScreen
 
     var invX = 0; var invY = 0
     var invW = 0; var invH = 0
@@ -78,7 +74,7 @@ object ButtonManager {
     private fun renderButton(context: GuiGraphicsExtractor, button: StellaButton, pos: Pair<Int, Int>) {
         if (button.iconId == "NONE") return
         val stack = getItem(button.iconId)
-        val (x, y) = pos
+        val [x, y] = pos
 
         val offsetX = (20f - 16f) / 2f
         val offsetY = (20f - 16f) / 2f
@@ -88,7 +84,7 @@ object ButtonManager {
 
     private fun renderButtonBackgroud(context: GuiGraphicsExtractor, button: StellaButton, pos: Pair<Int, Int>){
         if(!button.background) return
-        val (x, y) = pos
+        val [x, y] = pos
         context.drawLumina {
             LuminaV2.hollowRect(
                 x.toFloat(),
@@ -106,7 +102,7 @@ object ButtonManager {
         val slotSize = 20
 
         for (button in buttons) {
-            val (x, y) = resolveAnchorPosition(button.anchor, button.index, invX, invY, invW, invH)
+            val [x, y] = resolveAnchorPosition(button.anchor, button.index, invX, invY, invW, invH)
 
             if (mouseX in x..(x + slotSize) && mouseY in y..(y + slotSize)) {
                 if (!isPlayerInv && button.invOnly) continue

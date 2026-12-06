@@ -95,11 +95,7 @@ object EventBus : EventBus() {
         }
 
         HudElementRegistry.attachElementBefore(VanillaHudElements.SLEEP, STELLA_HUDS) { context, _ ->
-            //? if < 26.2 {
-            if (client.options.hideGui || world == null || player == null) return@attachElementBefore
-            //? } else {
-            /*if (client.gameRenderer.gameRenderState().guiRenderState.isHudHidden || world == null || player == null) return@attachElementBefore
-            *///? }
+            if (client.gameRenderer.gameRenderState().guiRenderState.isHudHidden || world == null || player == null) return@attachElementBefore
             post(GuiEvent.RenderHUD(context))
         }
     }

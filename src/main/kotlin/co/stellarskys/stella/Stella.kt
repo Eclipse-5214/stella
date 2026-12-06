@@ -25,12 +25,7 @@ object Stella: ClientModInitializer {
         FeatureManager.loadFeatures()
         FeatureManager.initializeFeatures()
 
-        //? if < 26.2 {
-        PictureInPictureRendererRegistry.register { LuminaV2PipRenderer( it.bufferSource() ) }
-        //? } else {
-        /*PictureInPictureRendererRegistry.register { LuminaV2PipRenderer() }
-        *///? }
-
+        PictureInPictureRendererRegistry.register { LuminaV2PipRenderer() }
     }
 }
 

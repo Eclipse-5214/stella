@@ -13,40 +13,22 @@ import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState
 import org.joml.Matrix3x2f
 import org.joml.Matrix4f
-import org.joml.Vector2f
-import org.joml.Vector3f
-import org.joml.Vector4f
 import java.util.Optional
-import java.util.OptionalInt
-import kotlin.math.round
 import kotlin.math.roundToInt
 
-//? if < 26.2 {
-import net.minecraft.client.renderer.MultiBufferSource
-//? }
 
-//? if > 26.1 {
- /*class LuminaV2PipRenderer: PictureInPictureRenderer<LuminaV2PipRenderer.LuminaRenderState>() {
-*///? } else {
-class LuminaV2PipRenderer(bufferSource: MultiBufferSource.BufferSource): PictureInPictureRenderer<LuminaV2PipRenderer.LuminaRenderState>(bufferSource) {
-//? }
-    override fun renderToTexture(renderState: LuminaRenderState, poseStack: PoseStack /*? if > 26.1 {*//*, submitNodeCollector: SubmitNodeCollector *//*?}*/) {
+
+class LuminaV2PipRenderer: PictureInPictureRenderer<LuminaV2PipRenderer.LuminaRenderState>() {
+    override fun renderToTexture(renderState: LuminaRenderState, poseStack: PoseStack, submitNodeCollector: SubmitNodeCollector) {
         @Suppress("CAST_NEVER_SUCCEEDS")
         val colorView = (this as AccessorPictureInPictureRenderer).texterView!!
         val device = RenderSystem.getDevice()
         val entries = renderState.entries
-        val transform = RenderSystem.getDynamicUniforms().writeTransform(
-            Matrix4f(),
-            //? if < 26.2 {
-            Vector4f(1f, 1f, 1f, 1f),
-            Vector3f(),
-            Matrix4f()
-            //? }
-        )
+        val transform = RenderSystem.getDynamicUniforms().writeTransform(Matrix4f())
 
         entries.forEach { it.prepare() }
 
-        device.createCommandEncoder().createRenderPass({ "Lumina v2" }, colorView, /*? if > 26.1 {*//*Optional.empty()*//*?} else {*/OptionalInt.empty()/*?}*/).use { pass ->
+        device.createCommandEncoder().createRenderPass({ "Lumina v2" }, colorView, Optional.empty()).use { pass ->
             RenderSystem.bindDefaultUniforms(pass)
             pass.setUniform("DynamicTransforms", transform)
 

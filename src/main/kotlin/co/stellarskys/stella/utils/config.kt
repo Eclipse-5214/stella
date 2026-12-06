@@ -5,7 +5,7 @@ import co.stellarskys.stella.api.config.core.Config
 import co.stellarskys.stella.api.handlers.Signal
 import co.stellarskys.stella.api.update.UpdateChecker
 import co.stellarskys.stella.api.zenith.Zenith
-import co.stellarskys.stella.api.zenith.client
+import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.features.dungeons.adg.editor.BossWaypointManager
 import co.stellarskys.stella.features.msc.buttonUtils.ButtonLayoutEditor
 import co.stellarskys.stella.features.secrets.utils.routes.RouteRecorder
@@ -14,10 +14,6 @@ import co.stellarskys.stella.hud.HUDEditor
 import net.minecraft.util.Util
 import java.awt.Color
 import java.net.URI
-
-//? if >= 26.2 {
-/*import co.stellarskys.stella.api.zenith.setScreen
-*///? }
 
 //? if >= 26.3 {
 /*import com.mojang.blaze3d.Blaze3D
@@ -135,7 +131,7 @@ val config = Config(Stella.NAMESPACE) {
                 description = "Opens Stella's Hud Editor (/sa hud)"
 
                 onclick {
-                    client.setScreen(HUDEditor())
+                    gui.setScreen(HUDEditor())
                 }
             }
         }
@@ -602,7 +598,7 @@ val config = Config(Stella.NAMESPACE) {
                 shouldShow { settings -> settings["bossWP"] as Boolean }
 
                 onclick {
-                    client.setScreen(BossWaypointManager())
+                    gui.setScreen(BossWaypointManager())
                 }
             }
         }
@@ -1368,7 +1364,7 @@ val config = Config(Stella.NAMESPACE) {
                 placeholder = "Open"
 
                 onclick {
-                    client.setScreen(ButtonLayoutEditor())
+                    gui.setScreen(ButtonLayoutEditor())
                 }
             }
 

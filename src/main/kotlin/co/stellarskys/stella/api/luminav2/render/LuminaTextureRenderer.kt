@@ -5,6 +5,7 @@ import co.stellarskys.stella.api.luminav2.LuminaV2.Mask
 import co.stellarskys.stella.api.luminav2.render.LuminaPipelines.usePipeline
 import co.stellarskys.stella.api.luminav2.types.LuminaFont
 import co.stellarskys.stella.api.luminav2.types.LuminaImage
+import com.mojang.blaze3d.PrimitiveTopology
 import com.mojang.blaze3d.buffers.GpuBuffer
 import com.mojang.blaze3d.systems.GpuDevice
 import com.mojang.blaze3d.systems.RenderPass
@@ -15,13 +16,6 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import org.joml.Matrix3x2f
 import org.joml.Vector2f
 import kotlin.math.roundToInt
-
-//? if > 26.1 {
-/*import com.mojang.blaze3d.PrimitiveTopology
-*///? } else {
-import com.mojang.blaze3d.vertex.VertexFormat
-//? }
-
 
 object LuminaTextureRenderer {
     private val FORMAT = DefaultVertexFormat.POSITION_TEX_COLOR
@@ -74,11 +68,9 @@ object LuminaTextureRenderer {
             val sampler = RenderSystem.getSamplerCache().getClampToEdge(entry.image.filterMode)
 
             ByteBufferBuilder(VERTICIES_PER_QUAD * VERTEX_STRIDE).use { bb ->
-                BufferBuilder(bb, /*? if > 26.1 {*//*PrimitiveTopology.TRIANGLES*//*?} else {*/ VertexFormat.Mode.TRIANGLES /*?}*/, FORMAT).apply {
-                    val x0 = entry.x;
-                    val y0 = entry.y;
-                    val x1 = entry.x + entry.w;
-                    val y1 = entry.y + entry.h;
+                BufferBuilder(bb, PrimitiveTopology.TRIANGLES, FORMAT).apply {
+                    val x0 = entry.x; val x1 = entry.x + entry.w
+                    val y0 = entry.y; val y1 = entry.y + entry.h
 
                     quad(entry, dpr, x0, y0, x1, y1, entry.u0, entry.v0, entry.u1, entry.v1, entry.color)
                 }.buildOrThrow().use { mesh ->
@@ -86,9 +78,9 @@ object LuminaTextureRenderer {
                         val texView = entry.image.textureView ?: return@use
 
                         pass.usePipeline(getPipeline(images))
-                        pass.setVertexBuffer(0, buffer /*? if > 26.1 {*//*.slice()*//*?}*/)
+                        pass.setVertexBuffer(0, buffer.slice())
                         /*? if >= 26.3 {*/ /*pass.setUniform("Sampler0", texView, sampler) *//*?} else {*/ pass.bindTexture("Sampler0", texView, sampler) /*?}*/
-                        pass.draw(/*? if < 26.2 { */ 0, VERTICIES_PER_QUAD /*? } else { *//*VERTICIES_PER_QUAD, 1, 0, 0 *//*? } */)
+                        pass.draw(VERTICIES_PER_QUAD, 1, 0, 0)
                     }
                 }
             }
@@ -108,8 +100,8 @@ object LuminaTextureRenderer {
                     val vertices = VERTICIES_PER_QUAD * group.size
                     ByteBufferBuilder(VERTEX_STRIDE * vertices).use { bb ->
                         BufferBuilder(
-                            bb, /*? if > 26.1 {*/
-                            /*PrimitiveTopology.TRIANGLES*//*?} else {*/ VertexFormat.Mode.TRIANGLES /*?}*/,
+                            bb,
+                            PrimitiveTopology.TRIANGLES,
                             FORMAT
                         ).apply {
                             for (quad in group) {
@@ -125,13 +117,13 @@ object LuminaTextureRenderer {
                                 val texView = page.image.textureView ?: return@use
 
                                 pass.usePipeline(getPipeline(texts))
-                                pass.setVertexBuffer(0, buffer /*? if > 26.1 {*//*.slice()*//*?}*/)
+                                pass.setVertexBuffer(0, buffer.slice())
                                 /*? if >= 26.3 {*/ /*pass.setUniform("Sampler0", texView, sampler) *//*?} else {*/ pass.bindTexture(
                                 "Sampler0",
                                 texView,
                                 sampler
                             ) /*?}*/
-                                pass.draw(/*? if < 26.2 { */ 0, vertices /*? } else { *//*vertices, 1, 0, 0 *//*? } */)
+                                pass.draw(vertices, 1, 0, 0)
                             }
                         }
                     }

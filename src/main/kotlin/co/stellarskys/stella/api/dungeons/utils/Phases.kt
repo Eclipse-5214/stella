@@ -6,7 +6,6 @@ import co.stellarskys.stella.events.core.ChatEvent
 import co.stellarskys.stella.events.core.DungeonEvent
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 
-
 object Phases {
     const val STORM = "[BOSS] Storm: Pathetic Maxor, just like expected."
     const val GOLDOR = "[BOSS] Goldor: Who dares trespass into my domain?"

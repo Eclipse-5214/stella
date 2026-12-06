@@ -1,7 +1,7 @@
 package co.stellarskys.stella.api.luminav2.types
 
 import co.stellarskys.stella.Stella
-import co.stellarskys.stella.api.zenith.Zenith
+import co.stellarskys.stella.api.zenith.resourceManager
 import com.mojang.blaze3d.textures.FilterMode
 import net.minecraft.client.gui.font.providers.FreeTypeUtil
 import net.minecraft.resources.Identifier
@@ -143,7 +143,7 @@ class LuminaFont(data: ByteArray, val config: FontConfig) {
             if (width == 0 || rows == 0) return CachedGlyph(null, left, top, advance)
 
             val pixels = bmp.buffer(pitch * rows) ?: error("FreeType returned a ${width}x$rows bitmap with no buffer (glyph $glyphIndex, ${px}px)")
-            val (page, packed) = atlas.add(width, rows, pitch, pixels) ?: return CachedGlyph(null, left, top, advance).also {
+            val [page, packed] = atlas.add(width, rows, pitch, pixels) ?: return CachedGlyph(null, left, top, advance).also {
                 Stella.LOGGER.warn("Lumina: glyph $glyphIndex at ${px}px is ${width}x$rows, larger than an atlas page")
             }
 
@@ -207,7 +207,7 @@ class LuminaFont(data: ByteArray, val config: FontConfig) {
     companion object {
         fun fromResource(path: String, config: FontConfig = FontConfig.DEFAULT): LuminaFont = fromResource(Identifier.fromNamespaceAndPath(Stella.NAMESPACE, path), config)
         fun fromResource(resource: Identifier, config: FontConfig = FontConfig.DEFAULT): LuminaFont =
-            Zenith.resourceManager.getResource(resource)
+            resourceManager.getResource(resource)
                 .orElseThrow { RuntimeException("Font not found: $resource") }
                 .open()
                 .use { LuminaFont(it.readBytes(), config) }
