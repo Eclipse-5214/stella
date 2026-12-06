@@ -13,10 +13,12 @@ import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.state.gui.pip.PictureInPictureRenderState
 import org.joml.Matrix3x2f
 import org.joml.Matrix4f
+import org.joml.Vector2f
 import org.joml.Vector3f
 import org.joml.Vector4f
 import java.util.Optional
 import java.util.OptionalInt
+import kotlin.math.round
 import kotlin.math.roundToInt
 
 //? if < 26.2 {
@@ -42,12 +44,7 @@ class LuminaV2PipRenderer(bufferSource: MultiBufferSource.BufferSource): Picture
             //? }
         )
 
-        entries.forEach {
-            when(it) {
-                is LuminaTextureRenderer.ImageEntry -> it.image.upload()
-                is LuminaTextureRenderer.TextEntry -> it.font.atlas.upload()
-            }
-        }
+        entries.forEach { it.prepare() }
 
         device.createCommandEncoder().createRenderPass({ "Lumina v2" }, colorView, /*? if > 26.1 {*//*Optional.empty()*//*?} else {*/OptionalInt.empty()/*?}*/).use { pass ->
             RenderSystem.bindDefaultUniforms(pass)

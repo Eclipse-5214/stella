@@ -32,7 +32,6 @@ abstract class BaseElement {
     open fun isTextHovered(text: String, rx: Float, ry: Float, size: Float = 16f, font: LuminaFont = nvg.inter, mx: Float = mouse.rawX.toFloat() / ConfigUI.UI_SCALE, my: Float = mouse.rawY.toFloat()  / ConfigUI.UI_SCALE) =
         isAreaHovered(rx, ry, nvg.textWidth(text, size, font), size, mx, my)
 
-
     // Rendering
     abstract fun render(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float)
     open fun setVisibility(value: Boolean) {

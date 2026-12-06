@@ -13,9 +13,11 @@ import com.mojang.blaze3d.vertex.BufferBuilder
 import com.mojang.blaze3d.vertex.ByteBufferBuilder
 import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import org.joml.Matrix3x2f
+import org.joml.Vector2f
+import kotlin.math.roundToInt
 
 //? if > 26.1 {
- /*import com.mojang.blaze3d.PrimitiveTopology
+/*import com.mojang.blaze3d.PrimitiveTopology
 *///? } else {
 import com.mojang.blaze3d.vertex.VertexFormat
 //? }
@@ -31,14 +33,37 @@ object LuminaTextureRenderer {
         val text: String, val x: Float, val y: Float, val size: Float,
         val color: Int, val font: LuminaFont,
         transform: Matrix3x2f, scissor: LuminaV2.ScissorRect?
-    ): LuminaV2.Entry(transform, scissor)
+    ): LuminaV2.Entry(transform, scissor) {
+        var quads: List<LuminaFont.GlyphQuad> = listOf()
+            private set
+
+        var k: Float = -1f
+            private set
+
+        override fun toScreen(x: Float, y: Float, dpr: Float): Vector2f =
+            super.toScreen(x, y, dpr).round()
+
+
+        override fun prepare() {
+            val transformScale = transform.transformDirection(Vector2f(1f,0f)).length()
+            val scale = transformScale * LuminaV2.dpr
+            val px = (size * scale).roundToInt()
+            if (px < 1) return
+
+            quads = font.layout(text, px)
+            k = scale
+            font.flush()
+        }
+    }
 
     class ImageEntry(
         val image: LuminaImage, val x: Float, val y: Float, val w: Float, val h: Float,
         val u0: Float, val v0: Float, val u1: Float, val v1: Float,
         val radius: Float, val color: Int,
         transform: Matrix3x2f, scissor: LuminaV2.ScissorRect?
-    ): LuminaV2.Entry(transform, scissor)
+    ): LuminaV2.Entry(transform, scissor) {
+        override fun prepare() { image.upload() }
+    }
 
     fun drawImages(device: GpuDevice, pass: RenderPass, images: List<ImageEntry>) {
         if (images.isEmpty()) return
@@ -72,41 +97,43 @@ object LuminaTextureRenderer {
 
     fun drawText(device: GpuDevice, pass: RenderPass, texts: List<TextEntry>) {
         if (texts.isEmpty()) return
-
         val dpr = LuminaV2.dpr
 
         for (entry in texts) {
-            val font = entry.font
-            val scale = entry.size / font.config.bakeSize
+            with(entry) {
+                if (quads.isEmpty()) continue
+                val sampler = RenderSystem.getSamplerCache().getClampToEdge(font.config.filterMode)
 
-            val xCursor = floatArrayOf(0f)
-            val yCursor = floatArrayOf(font.alignTopPx)
+                quads.groupBy { it.page }.forEach { (page, group) ->
+                    val vertices = VERTICIES_PER_QUAD * group.size
+                    ByteBufferBuilder(VERTEX_STRIDE * vertices).use { bb ->
+                        BufferBuilder(
+                            bb, /*? if > 26.1 {*/
+                            /*PrimitiveTopology.TRIANGLES*//*?} else {*/ VertexFormat.Mode.TRIANGLES /*?}*/,
+                            FORMAT
+                        ).apply {
+                            for (quad in group) {
+                                val x0 = entry.x + quad.x0 / k
+                                val y0 = entry.y + quad.y0 / k
+                                val x1 = entry.x + quad.x1 / k
+                                val y1 = entry.y + quad.y1 / k
 
-            val quads = entry.text.map { entry.font.getGlyphQuad(it, xCursor, yCursor) }.filterNotNull()
-            if (quads.isEmpty()) continue
+                                quad(entry, dpr, x0, y0, x1, y1, quad.u0, quad.v0, quad.u1, quad.v1, entry.color)
+                            }
+                        }.buildOrThrow().use { mesh ->
+                            device.createBuffer({ "lumina image" }, GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer()).use { buffer ->
+                                val texView = page.image.textureView ?: return@use
 
-            val vertices = VERTICIES_PER_QUAD * quads.size
-
-            val sampler = RenderSystem.getSamplerCache().getClampToEdge(font.atlas.filterMode)
-
-            ByteBufferBuilder(VERTEX_STRIDE * vertices).use { bb ->
-                BufferBuilder(bb, /*? if > 26.1 {*//*PrimitiveTopology.TRIANGLES*//*?} else {*/ VertexFormat.Mode.TRIANGLES /*?}*/, FORMAT).apply {
-                for (quad in quads) {
-                        val x0 = entry.x + quad.x0 * scale
-                        val y0 = entry.y + quad.y0 * scale
-                        val x1 = entry.x + quad.x1 * scale
-                        val y1 = entry.y + quad.y1 * scale
-
-                        quad(entry, dpr, x0, y0, x1, y1, quad.u0, quad.v0, quad.u1, quad.v1, entry.color)
-                    }
-                }.buildOrThrow().use { mesh ->
-                    device.createBuffer({ "lumina image" }, GpuBuffer.USAGE_VERTEX, mesh.vertexBuffer()).use { buffer ->
-                        val texView = font.atlas.textureView ?: return@use
-
-                        pass.usePipeline(getPipeline(texts))
-                        pass.setVertexBuffer(0, buffer /*? if > 26.1 {*//*.slice()*//*?}*/)
-                        /*? if >= 26.3 {*/ /*pass.setUniform("Sampler0", texView, sampler) *//*?} else {*/ pass.bindTexture("Sampler0", texView, sampler) /*?}*/
-                        pass.draw(/*? if < 26.2 { */ 0, vertices /*? } else { *//*vertices, 1, 0, 0 *//*? } */)
+                                pass.usePipeline(getPipeline(texts))
+                                pass.setVertexBuffer(0, buffer /*? if > 26.1 {*//*.slice()*//*?}*/)
+                                /*? if >= 26.3 {*/ /*pass.setUniform("Sampler0", texView, sampler) *//*?} else {*/ pass.bindTexture(
+                                "Sampler0",
+                                texView,
+                                sampler
+                            ) /*?}*/
+                                pass.draw(/*? if < 26.2 { */ 0, vertices /*? } else { *//*vertices, 1, 0, 0 *//*? } */)
+                            }
+                        }
                     }
                 }
             }

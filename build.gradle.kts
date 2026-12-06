@@ -28,6 +28,7 @@ repositories {
 dependencies {
     minecraft("com.mojang:minecraft:$mc")
     ksp(project(":stella-ksp"))
+    testImplementation(kotlin("test"))
     runtimeOnly(libs.devauth)
 
     implementation("fabric-api".mc(mc))
@@ -136,6 +137,10 @@ tasks {
         dependsOn("build")
     }
 
+}
+
+tasks.test {
+    useJUnitPlatform()
 }
 
 kotlin {

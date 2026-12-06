@@ -55,6 +55,30 @@ open class LuminaImage(val native: NativeImage, val filterMode: FilterMode = Fil
         destroyed = true
     }
 
+    fun update(minY: Int, maxY: Int) {
+        require(minY in 0..height && maxY in 0..height) { "bad dirty range $minY..$maxY for height $height" }
+        if(maxY <= minY) return
+
+        if (!uploaded) { upload(); return }
+        if (!borrowing) throw IllegalStateException("Native image is already Closed! Construct with borrowing = true to update")
+
+        val tex = texture ?: error("uploaded but no texture")
+
+        val bytesPerPixel = native.format().components()
+        val rowBytes = width * bytesPerPixel
+
+        val offset = minY * rowBytes
+        val length = (maxY - minY) * rowBytes
+        val rows = native.pixelBytes.slice(offset, length)
+
+        RenderSystem.getDevice().createCommandEncoder().writeToTexture(
+            tex, rows,
+            0, 0,
+            0, minY,
+            width, maxY - minY
+        )
+    }
+
     companion object {
         fun fromResource(path: String, filterMode: FilterMode = FilterMode.NEAREST): LuminaImage = fromResource(Identifier.fromNamespaceAndPath(Stella.NAMESPACE, path), filterMode)
         fun fromResource(resource: Identifier, filterMode: FilterMode = FilterMode.NEAREST): LuminaImage {

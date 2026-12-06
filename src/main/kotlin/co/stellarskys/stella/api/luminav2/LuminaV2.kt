@@ -11,6 +11,7 @@ import co.stellarskys.stella.api.zenith.Zenith
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import org.joml.Matrix3x2f
 import org.joml.Vector2f
+import kotlin.math.roundToInt
 
 object LuminaV2 {
     private val queue: MutableList<Entry> = mutableListOf()
@@ -42,7 +43,9 @@ object LuminaV2 {
     open class Entry(val transform: Matrix3x2f, val scissor: ScissorRect?) {
         val mask = LuminaV2.mask
 
-        fun toScreen(x: Float, y: Float, dpr: Float): Vector2f =
+        open fun prepare() {}
+
+        open fun toScreen(x: Float, y: Float, dpr: Float): Vector2f =
             transform.transformPosition(Vector2f(x, y)).mul(dpr)
     }
 
@@ -170,6 +173,8 @@ object LuminaV2 {
 
     fun textWidth(text: String, size: Float, font: LuminaFont = inter): Float {
         if (text.isEmpty()) return 0f
-        return font.textWidth(text, size)
+        val px = (size * dpr).roundToInt()
+        if (px < 1) return 0f
+        return font.textWidth(text, px) / dpr
     }
 }
