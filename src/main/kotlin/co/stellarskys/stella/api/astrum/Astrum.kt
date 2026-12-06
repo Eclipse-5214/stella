@@ -88,10 +88,10 @@ object Astrum {
 
         if (lineQueue.isNotEmpty()) {
             val [depth, noDepth] = lineQueue.partition { it.depth }
-            depth.groupBy { it.width }.forEach { (_, lines) ->
+            depth.groupBy { it.width }.forEach { [_, lines] ->
                 renderLineBatch(lines, AstrumLayers.getLines(true), pose, collector)
             }
-            noDepth.groupBy { it.width }.forEach { (_, lines) ->
+            noDepth.groupBy { it.width }.forEach { [_, lines] ->
                 renderLineBatch(lines, AstrumLayers.getLines(false), pose, collector)
             }
         }

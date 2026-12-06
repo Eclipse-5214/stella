@@ -151,9 +151,9 @@ class Config(
     }
 
     private fun findInJson(root: JsonObject, key: String): JsonElement? {
-        root.entrySet().forEach { (_, cat) ->
+        root.entrySet().forEach { [_, cat] ->
             if (cat is JsonObject) {
-                cat.entrySet().forEach { (_, sub) ->
+                cat.entrySet().forEach { [_, sub] ->
                     if (sub is JsonObject && sub.has(key)) return sub.get(key)
                 }
             }

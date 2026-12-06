@@ -73,10 +73,10 @@ object TermNumbers : Feature("termNumbers") {
 
             val presetData = TermRegistry.getPreset(currentPresetKey)
 
-            for ((phaseName, classMap) in presetData) {
+            for ([phaseName, classMap] in presetData) {
                 val mergedTasks = mutableMapOf<Pair<TaskType, Int>, TaskAssignment>()
 
-                classMap.forEach { (role, tasks) ->
+                classMap.forEach { [role, tasks] ->
                     if (currentRoleKey == "all" || role == currentRoleKey) {
                         fun merge(ids: List<Int>, type: TaskType) {
                             ids.forEach { id ->
@@ -196,7 +196,7 @@ object TermNumbers : Feature("termNumbers") {
                     fullData = data
                     coordCache.clear()
 
-                    data.coords.forEach { (phase, phaseCoords) ->
+                    data.coords.forEach { [phase, phaseCoords] ->
                         val typeMap = mutableMapOf<TaskType, Map<Int, Vec3i>>()
 
                         fun parseCoords(rawList: List<List<Any>>): Map<Int, Vec3i> {

@@ -506,7 +506,7 @@ object LegIDs {
     val block2PropertyMatch = mutableMapOf<Block, MutableSet<PropertyRequirement>>()
 
     init {
-        legacyBlockIdMap.forEach { (key, legacyValue) ->
+        legacyBlockIdMap.forEach { [key, legacyValue] ->
             val legacyId = when (legacyValue) {
                 is Int -> legacyValue
                 is Pair<*, *> -> legacyValue.first as? Int ?: return@forEach
@@ -523,7 +523,7 @@ object LegIDs {
 
             val rawProperties = key.substringAfter('[').substringBefore(']')
             val propMap = rawProperties.split(',').associate { entry ->
-                val (name, value) = entry.split('=')
+                val [name, value] = entry.split('=')
                 val prop = block.stateDefinition.getProperty(name) ?: return@forEach
                 val parsed = prop.getValue(value).getOrNull() ?: return@forEach
                 prop to parsed
@@ -558,7 +558,7 @@ object LegIDs {
         // Match against property requirements
         val matchers = block2PropertyMatch[state.block] ?: return -1
         matchers.firstOrNull { req ->
-            req.properties.all { (prop, value) ->
+            req.properties.all { [prop, value] ->
                 state.getValue(prop) == value
             }
         }?.legacyId?.let { return it }

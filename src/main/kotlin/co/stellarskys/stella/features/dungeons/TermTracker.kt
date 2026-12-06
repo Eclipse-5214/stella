@@ -15,12 +15,12 @@ object TermTracker : Feature("termTracker", island = SkyBlockIsland.THE_CATACOMB
     override fun initialize() {
         completed = mutableMapOf()
         on<ChatEvent.Receive> { event ->
-            if (event.stripped == "The Core entrance is opening!" ) completed.forEach { (user, data) ->
+            if (event.stripped == "The Core entrance is opening!" ) completed.forEach { [user, data] ->
                 Signal.fakeMessage("$SHORTPREFIX §b$user §7completed §f${data["terminal"] ?: 0} §7 terms, §f${data["device"] ?: 0} §7devices, and §f${data["lever"] ?: 0} §7levers!")
             }
 
             event matches pattern run {
-                val (user, type) = it.destructured
+                val [user, type] = it.destructured
                 if (type in listOf("terminal", "lever", "device")) completed.getOrPut(user){ mutableMapOf() }[type] = (completed[user]?.get(type) ?: 0) + 1
             }
         }

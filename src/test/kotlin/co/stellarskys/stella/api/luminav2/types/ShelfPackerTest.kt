@@ -55,7 +55,7 @@ class ShelfPackerTest {
         val rng = Random(42)
         val glyphs = generateSequence { packer.place(rng.nextInt(4, 30), rng.nextInt(4, 30)) }.toList()
 
-        for ((i, glyph1) in glyphs.withIndex()) {
+        for ([i, glyph1] in glyphs.withIndex()) {
             val (x1, y1, w1, h1) = glyph1
             glyphs.drop(i + 1).forEach { glyph2 ->
                 val (x2, y2, w2, h2) = glyph2
