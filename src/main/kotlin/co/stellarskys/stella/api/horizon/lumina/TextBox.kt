@@ -1,7 +1,7 @@
-package co.stellarskys.stella.api.horizon.nvg
+package co.stellarskys.stella.api.horizon.lumina
 
-import co.stellarskys.stella.api.luminav2.LuminaV2
-import co.stellarskys.stella.api.luminav2.types.LuminaFont
+import co.stellarskys.stella.api.lumina.Lumina
+import co.stellarskys.stella.api.lumina.types.LuminaFont
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 class TextBox(
@@ -9,7 +9,7 @@ class TextBox(
     initialText: String,
     var color: Int = 0xAA111111.toInt(),
     var textColor: Int = 0xFFFFFFFF.toInt(),
-    var font: LuminaFont = LuminaV2.inter,
+    var font: LuminaFont = Lumina.inter,
     var fontSize: Float = 18f,
     var radius: Float = 4f,
     var borderColor: Int = 0xFF333333.toInt(),
@@ -51,17 +51,17 @@ class TextBox(
     }
 
     override fun render(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
-        nvg.push()
-        nvg.translate(x, y)
-        nvg.rect(0f, 0f, width, height, color, radius)
+        lumina.push()
+        lumina.translate(x, y)
+        lumina.rect(0f, 0f, width, height, color, radius)
 
         if (borderWidth > 0f) {
             val currentStrokeColor = if (handler.isFocused) focusColor else borderColor
-            nvg.hollowRect(0f, 0f, width, height, borderWidth, currentStrokeColor, radius)
+            lumina.hollowRect(0f, 0f, width, height, borderWidth, currentStrokeColor, radius)
         }
 
         handler.render(context, mouseX, mouseY, delta)
-        nvg.pop()
+        lumina.pop()
     }
 
     fun setText(newText: String) { currentText = newText; handler.onExternalTextUpdate() }

@@ -5,11 +5,11 @@ import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
 import co.stellarskys.stella.api.dungeons.utils.DungeonClass
 import co.stellarskys.stella.api.dungeons.utils.Phases
-import co.stellarskys.stella.api.horizon.nvg.ParentElement
-import co.stellarskys.stella.api.horizon.nvg.TextBox
-import co.stellarskys.stella.api.horizon.nvg.addTo
-import co.stellarskys.stella.api.luminav2.LuminaV2
-import co.stellarskys.stella.api.luminav2.types.GradientType
+import co.stellarskys.stella.api.horizon.lumina.ParentElement
+import co.stellarskys.stella.api.horizon.lumina.TextBox
+import co.stellarskys.stella.api.horizon.lumina.addTo
+import co.stellarskys.stella.api.lumina.Lumina.drawLumina
+import co.stellarskys.stella.api.lumina.types.GradientType
 import co.stellarskys.stella.api.zenith.Aperture
 import co.stellarskys.stella.api.zenith.Zenith
 import co.stellarskys.stella.features.dungeons.adg.BossWaypoints
@@ -17,7 +17,6 @@ import co.stellarskys.stella.features.dungeons.adg.WaypointRegistry
 import co.stellarskys.stella.features.secrets.utils.routes.editor.Button
 import co.stellarskys.stella.features.secrets.utils.routes.editor.ColorPicker
 import co.stellarskys.stella.features.secrets.utils.routes.editor.Toggle
-import co.stellarskys.stella.utils.render.Render2D.drawLumina
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.core.BlockPos
 
@@ -26,7 +25,6 @@ class BossWaypointEditor(
     initialPhase: Phases.F7,
     initialClass: DungeonClass,
 ) : Aperture("Add Boss Waypoint") {
-    private val nvg get() = LuminaV2
     private val mouse = Zenith.Mouse
     private val mx get() = mouse.rawX.toFloat() / ConfigUI.UI_SCALE
     private val my get() = mouse.rawY.toFloat() / ConfigUI.UI_SCALE
@@ -37,34 +35,34 @@ class BossWaypointEditor(
             x = (rez.windowWidth / ConfigUI.UI_SCALE) / 2f - DIALOG_W / 2f
             y = (rez.windowHeight / ConfigUI.UI_SCALE) / 2f - DIALOG_H / 2f
 
-            nvg.push()
-            nvg.translate(x, y)
+            lumina.push()
+            lumina.translate(x, y)
 
-            nvg.rect(0f, 0f, DIALOG_W, DIALOG_H, Palette.Crust.rgb, 12f)
-            nvg.hollowGradientRect(0f, 0f, DIALOG_W, DIALOG_H, 2f, Palette.Purple.rgb, Palette.Mauve.rgb, GradientType.TopLeftToBottomRight, 12f)
+            lumina.rect(0f, 0f, DIALOG_W, DIALOG_H, Palette.Crust.rgb, 12f)
+            lumina.hollowGradientRect(0f, 0f, DIALOG_W, DIALOG_H, 2f, Palette.Purple.rgb, Palette.Mauve.rgb, GradientType.TopLeftToBottomRight, 12f)
 
-            nvg.text("Add Boss Waypoint", PADDING, TITLE_Y, 18f, Palette.Text.rgb, nvg.inter)
-            nvg.text("Position: (${pos.x}, ${pos.y}, ${pos.z})", PADDING, POS_Y, 13f, Palette.Subtext1.rgb, nvg.inter)
-            nvg.rect(PADDING, DIV1_Y, CONTENT_W, 1f, Palette.Surface0.rgb)
+            lumina.text("Add Boss Waypoint", PADDING, TITLE_Y, 18f, Palette.Text.rgb)
+            lumina.text("Position: (${pos.x}, ${pos.y}, ${pos.z})", PADDING, POS_Y, 13f, Palette.Subtext1.rgb)
+            lumina.rect(PADDING, DIV1_Y, CONTENT_W, 1f, Palette.Surface0.rgb)
 
-            nvg.text("Phase", PADDING, PHASE_LABEL_Y, 13f, Palette.Subtext0.rgb, nvg.inter)
-            nvg.text("Class", PADDING, CLASS_LABEL_Y, 13f, Palette.Subtext0.rgb, nvg.inter)
-            nvg.rect(PADDING, DIV2_Y, CONTENT_W, 1f, Palette.Surface0.rgb)
+            lumina.text("Phase", PADDING, PHASE_LABEL_Y, 13f, Palette.Subtext0.rgb)
+            lumina.text("Class", PADDING, CLASS_LABEL_Y, 13f, Palette.Subtext0.rgb)
+            lumina.rect(PADDING, DIV2_Y, CONTENT_W, 1f, Palette.Surface0.rgb)
 
-            nvg.text("Label", PADDING, LABEL_LABEL_Y, 13f, Palette.Subtext0.rgb, nvg.inter)
-            nvg.rect(PADDING, DIV3_Y, CONTENT_W, 1f, Palette.Surface0.rgb)
+            lumina.text("Label", PADDING, LABEL_LABEL_Y, 13f, Palette.Subtext0.rgb)
+            lumina.rect(PADDING, DIV3_Y, CONTENT_W, 1f, Palette.Surface0.rgb)
 
-            nvg.text("Color", PADDING, COLOR_LABEL_Y, 13f, Palette.Subtext0.rgb, nvg.inter)
+            lumina.text("Color", PADDING, COLOR_LABEL_Y, 13f, Palette.Subtext0.rgb)
 
-            nvg.rect(PADDING, DEPTH_SECTION_Y, CONTENT_W, 1f, Palette.Surface0.rgb)
-            nvg.text("Depth Check", PADDING, DEPTH_SECTION_Y + 12f, 13f, Palette.Subtext0.rgb, nvg.inter)
+            lumina.rect(PADDING, DEPTH_SECTION_Y, CONTENT_W, 1f, Palette.Surface0.rgb)
+            lumina.text("Depth Check", PADDING, DEPTH_SECTION_Y + 12f, 13f, Palette.Subtext0.rgb)
 
-            nvg.rect(PADDING, ABOVE_SECTION_Y, CONTENT_W, 1f, Palette.Surface0.rgb)
-            nvg.text("Label Above Block", PADDING, ABOVE_SECTION_Y + 12f, 13f, Palette.Subtext0.rgb, nvg.inter)
+            lumina.rect(PADDING, ABOVE_SECTION_Y, CONTENT_W, 1f, Palette.Surface0.rgb)
+            lumina.text("Label Above Block", PADDING, ABOVE_SECTION_Y + 12f, 13f, Palette.Subtext0.rgb)
 
             elements.forEach { it.render(context, mouseX, mouseY, delta) }
 
-            nvg.pop()
+            lumina.pop()
         }
     }
 
@@ -109,11 +107,13 @@ class BossWaypointEditor(
 
     override fun onRender(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, tickDelta: Float) {
         context.fill(0, 0, width, height, 0x90000000.toInt())
-        context.drawLumina(false) {
-            nvg.push()
-            nvg.scale(ConfigUI.UI_SCALE, ConfigUI.UI_SCALE)
-            dialogPanel.render(context, mx, my, tickDelta)
-            nvg.pop()
+        context.drawLumina {
+            inWindow {
+                push()
+                scale(ConfigUI.UI_SCALE, ConfigUI.UI_SCALE)
+                dialogPanel.render(context, mx, my, tickDelta)
+                pop()
+            }
         }
     }
 

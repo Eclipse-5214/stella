@@ -1,7 +1,8 @@
 package co.stellarskys.stella.features.dungeons.adg.editor
 
 import co.stellarskys.stella.api.config.ui.Palette
-import co.stellarskys.stella.api.horizon.nvg.BaseElement
+import co.stellarskys.stella.api.horizon.lumina.BaseElement
+import co.stellarskys.stella.api.lumina.Lumina
 import co.stellarskys.stella.features.dungeons.adg.WaypointRegistry.Waypoint
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
@@ -19,47 +20,47 @@ class WaypointList(
         scroll = scroll.coerceIn(0f, maxScroll)
         val listHovered = isAreaHovered(0f, 0f, width, height)
 
-        nvg.push()
-        nvg.translate(x, y)
-        nvg.rect(0f, 0f, width, height, Palette.Base.rgb, 8f)
+        lumina.push()
+        lumina.translate(x, y)
+        lumina.rect(0f, 0f, width, height, Palette.Base.rgb, 8f)
 
         if (entries.isEmpty()) {
             val text = "No waypoints for this phase and class"
-            val textWidth = nvg.textWidth(text, 13f, nvg.inter)
-            nvg.text(text, width / 2f - textWidth / 2f, height / 2f - 6.5f, 13f, Palette.Subtext0.rgb, nvg.inter)
+            val textWidth = Lumina.textWidth(text, 13f)
+            lumina.text(text, width / 2f - textWidth / 2f, height / 2f - 6.5f, 13f, Palette.Subtext0.rgb)
         }
 
-        nvg.pushScissor(0f, 0f, width, height)
+        lumina.pushScissor(0f, 0f, width, height)
         entries.forEachIndexed { index, waypoint ->
             val rowY = index * ROW_H - scroll
             if (rowY + ROW_H < 0f || rowY > height) return@forEachIndexed
 
             if (listHovered && isAreaHovered(0f, rowY, width, ROW_H)) {
-                nvg.rect(2f, rowY + 2f, width - 4f, ROW_H - 4f, Palette.Surface0.rgb, 6f)
+                lumina.rect(2f, rowY + 2f, width - 4f, ROW_H - 4f, Palette.Surface0.rgb, 6f)
             }
 
             val textY = rowY + ROW_H / 2f - 6.5f
-            nvg.rect(10f, rowY + ROW_H / 2f - 6f, 12f, 12f, waypoint.color.rgb, 3f)
+            lumina.rect(10f, rowY + ROW_H / 2f - 6f, 12f, 12f, waypoint.color.rgb, 3f)
 
             val position = "(${waypoint.pos.x}, ${waypoint.pos.y}, ${waypoint.pos.z})"
-            nvg.text(position, 30f, textY, 13f, Palette.Text.rgb, nvg.inter)
+            lumina.text(position, 30f, textY, 13f, Palette.Text.rgb)
 
             waypoint.label?.let { label ->
-                val labelX = 30f + nvg.textWidth(position, 13f, nvg.inter) + 10f
-                nvg.pushScissor(labelX, rowY, deleteX - labelX - 6f, ROW_H)
-                nvg.text("\"$label\"", labelX, textY, 13f, Palette.Subtext1.rgb, nvg.inter)
-                nvg.popScissor()
+                val labelX = 30f + Lumina.textWidth(position, 13f) + 10f
+                lumina.pushScissor(labelX, rowY, deleteX - labelX - 6f, ROW_H)
+                lumina.text("\"$label\"", labelX, textY, 13f, Palette.Subtext1.rgb)
+                lumina.popScissor()
             }
 
             val deleteY = rowY + (ROW_H - DELETE_H) / 2f
             val deleteHovered = listHovered && isAreaHovered(deleteX, deleteY, DELETE_W, DELETE_H)
-            nvg.rect(deleteX, deleteY, DELETE_W, DELETE_H, (if (deleteHovered) Palette.Red else Palette.Surface1).rgb, 6f)
-            val deleteTextWidth = nvg.textWidth("Delete", 12f, nvg.inter)
-            nvg.text("Delete", deleteX + DELETE_W / 2f - deleteTextWidth / 2f, deleteY + DELETE_H / 2f - 6f, 12f, Palette.Text.rgb, nvg.inter)
+            lumina.rect(deleteX, deleteY, DELETE_W, DELETE_H, (if (deleteHovered) Palette.Red else Palette.Surface1).rgb, 6f)
+            val deleteTextWidth = Lumina.textWidth("Delete", 12f)
+            lumina.text("Delete", deleteX + DELETE_W / 2f - deleteTextWidth / 2f, deleteY + DELETE_H / 2f - 6f, 12f, Palette.Text.rgb)
         }
-        nvg.popScissor()
+        lumina.popScissor()
 
-        nvg.pop()
+        lumina.pop()
     }
 
     override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {

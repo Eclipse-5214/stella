@@ -4,6 +4,7 @@ import co.stellarskys.stella.api.config.core.Keybind
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
 import co.stellarskys.stella.api.config.ui.base.ConfigBase
+import co.stellarskys.stella.api.lumina.Lumina
 import co.stellarskys.stella.api.zenith.Zenith
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
@@ -29,16 +30,16 @@ class KeybindUI(initX: Float, initY: Float, val keybind: Keybind): ConfigBase(in
         val bgColor = if (isListening) Palette.Purple.withAlpha(100).rgb else Palette.Base.rgb
         val borderColor = if (isListening || isHovered) Palette.Purple.rgb else Palette.Purple.withAlpha(80).rgb
 
-        nvg.rect(boxX, boxY, boxW, boxH, bgColor, 6f)
-        nvg.hollowRect(boxX, boxY, boxW, boxH, 2f, borderColor, 6f)
+        lumina.rect(boxX, boxY, boxW, boxH, bgColor, 6f)
+        lumina.hollowRect(boxX, boxY, boxW, boxH, 2f, borderColor, 6f)
 
         // Key Text
         val displayStr = if (isListening) "..." else getKeyStringName(handler.keyCode())
         val fontSize = 14f
-        val textWidth = nvg.textWidth(displayStr, fontSize, nvg.inter)
+        val textWidth = Lumina.textWidth(displayStr, fontSize)
         val textX = boxX + (boxW - textWidth) / 2f
         val textY = boxY + (boxH / 2f) - (fontSize / 2f)
-        nvg.text(displayStr, textX, textY, fontSize, Palette.Text.rgb, nvg.inter)
+        lumina.text(displayStr, textX, textY, fontSize, Palette.Text.rgb)
     }
 
     override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {

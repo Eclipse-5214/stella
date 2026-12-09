@@ -3,8 +3,9 @@ package co.stellarskys.stella.api.config.ui.base
 import co.stellarskys.stella.api.config.core.ConfigElement
 import co.stellarskys.stella.api.config.ui.ConfigUI
 import co.stellarskys.stella.api.config.ui.Palette
-import co.stellarskys.stella.api.horizon.nvg.BaseElement
-import co.stellarskys.stella.api.luminav2.types.GradientType
+import co.stellarskys.stella.api.horizon.lumina.BaseElement
+import co.stellarskys.stella.api.lumina.Lumina
+import co.stellarskys.stella.api.lumina.types.GradientType
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 class Tooltip: BaseElement() {
@@ -37,12 +38,12 @@ class Tooltip: BaseElement() {
         delta: Float
     ) {
         if (text.isEmpty() || !visible) return
-        val textWidth = nvg.textWidth(text, 16f, nvg.inter)
-        nvg.push()
-        nvg.translate(x - textWidth / 2f, y)
-        nvg.rect(-padding / 2f, -padding / 2f , textWidth + padding, 16f + padding, Palette.Crust.rgb, 8f)
-        nvg.text(text, 0f, 0f, 16f, Palette.Text.rgb, nvg.inter)
-        nvg.hollowGradientRect(-padding / 2f, -padding / 2f , textWidth + padding, 16f + padding, 2f, Palette.Purple.rgb, Palette.Mauve.rgb, GradientType.TopLeftToBottomRight, 8f)
-        nvg.pop()
+        val textWidth = Lumina.textWidth(text, 16f)
+        lumina.push()
+        lumina.translate(x - textWidth / 2f, y)
+        lumina.rect(-padding / 2f, -padding / 2f , textWidth + padding, 16f + padding, Palette.Crust.rgb, 8f)
+        lumina.text(text, 0f, 0f, 16f, Palette.Text.rgb, Lumina.inter)
+        lumina.hollowGradientRect(-padding / 2f, -padding / 2f , textWidth + padding, 16f + padding, 2f, Palette.Purple.rgb, Palette.Mauve.rgb, GradientType.TopLeftToBottomRight, 8f)
+        lumina.pop()
     }
 }

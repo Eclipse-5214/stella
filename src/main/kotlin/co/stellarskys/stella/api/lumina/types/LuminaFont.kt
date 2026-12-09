@@ -1,4 +1,4 @@
-package co.stellarskys.stella.api.luminav2.types
+package co.stellarskys.stella.api.lumina.types
 
 import co.stellarskys.stella.Stella
 import co.stellarskys.stella.api.zenith.resourceManager
@@ -13,12 +13,18 @@ import java.nio.ByteBuffer
 import kotlin.math.round
 
 class LuminaFont(data: ByteArray, val config: FontConfig) {
+    private val loadFlags = /*? if < 26.3 {*/ FreeType.FT_FT_LOAD_TARGET_LIGHT /*?} else {*/ /*FreeType.FT_LOAD_TARGET_LIGHT *//*?}*/
     private val buffer: ByteBuffer = MemoryUtil.memAlloc(data.size).put(data).flip()
     private val glyphIndices = HashMap<Int, Int>()
     private val glyphs = HashMap<Long, CachedGlyph>()
+    private val advances = HashMap<Long, Float>()
     private val metrics = HashMap<Int, LineMetrics>()
     private val atlas = GlyphAtlas(config)
     private val face: FT_Face
+
+    private val layouts = object : LinkedHashMap<LayoutKey, TextLayout>(256, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<LayoutKey, TextLayout>?): Boolean = size > MAX_LAYOUTS
+    }
 
     private var destroyed = false
     private var currentSize = -1
@@ -33,24 +39,17 @@ class LuminaFont(data: ByteArray, val config: FontConfig) {
         }
     }
 
+    data class TextLayout(val glyphs: Map<GlyphAtlas.Page, List<GlyphQuad>>, val width: Float)
+    private data class LayoutKey(val text: String, val px: Int)
+
     data class GlyphQuad(
         val page: GlyphAtlas.Page,
         val x0: Float, val y0: Float, val x1: Float, val y1: Float,
         val u0: Float, val v0: Float, val u1: Float, val v1: Float
     )
 
-    data class CachedGlyph(
-        val region: GlyphAtlas.Region?,
-        val left: Int, val top: Int,
-        val advance: Float
-    )
-
-    data class LineMetrics(
-        val ascender: Float,
-        val descender: Float,
-        val height: Float,
-        val topBaseline: Float
-    ) {
+    data class CachedGlyph(val region: GlyphAtlas.Region?, val left: Int, val top: Int)
+    data class LineMetrics(val ascender: Float, val descender: Float, val height: Float, val topBaseline: Float) {
         companion object {
             fun fromFace(face: FT_Face, px: Int): LineMetrics {
                 val metrics = face.size()?.metrics() ?: error("size metrics not found")
@@ -92,31 +91,42 @@ class LuminaFont(data: ByteArray, val config: FontConfig) {
         }
     }
 
-    fun layout(text: String, px: Int): List<GlyphQuad> {
+    fun layout(text: String, px: Int): TextLayout {
+        check(!destroyed) { "Already destroyed" }
+        val clampedPx = px.coerceAtLeast(1)
+        return layouts.getOrPut(LayoutKey(text, clampedPx)) {
+            val quads = mutableListOf<GlyphQuad>()
+            val baseline = lineMetrics(clampedPx).topBaseline
+            val width = forEachGlyph(text, clampedPx) { cp, penX ->
+                val (region, left, top) = getGlyph(cp, clampedPx)
+                if (region == null) return@forEachGlyph
+                with(region) {
+                    val x0 = penX + left
+                    val y0 = baseline - top
+                    val x1 = x0 + slot.width
+                    val y1 = y0 + slot.height
 
-        val quads = mutableListOf<GlyphQuad>()
-        val baseline = lineMetrics(px).topBaseline
-        forEachGlyph(text, px) { glyph, penX ->
-            if (glyph.region == null) return@forEachGlyph
-            with(glyph.region) {
-                val x0 = penX + glyph.left
-                val y0 = baseline - glyph.top
-                val x1 = x0 + slot.width
-                val y1 = y0 + slot.height
-
-                quads += GlyphQuad(page, x0, y0, x1, y1, u0, v0, u1, v1)
+                    quads += GlyphQuad(page, x0, y0, x1, y1, u0, v0, u1, v1)
+                }
             }
+            TextLayout(quads.groupBy { it.page }, width)
         }
-        return quads
     }
 
-    fun textWidth(text: String, px: Int): Float = forEachGlyph(text, px) { _, _ -> }
+
+    fun textWidth(text: String, px: Int): Float {
+        check(!destroyed) { "Already destroyed" }
+        val clampedPx = px.coerceAtLeast(1)
+        return forEachGlyph(text, clampedPx) { _, _ -> }
+    }
+
     fun flush() = atlas.flushAll()
 
     fun destroy() {
         if (destroyed) return
         destroyed = true
 
+        layouts.clear()
         atlas.destroy()
         synchronized(FreeTypeUtil.LIBRARY_LOCK) { FreeType.FT_Done_Face(face) }
         MemoryUtil.memFree(buffer)
@@ -125,9 +135,7 @@ class LuminaFont(data: ByteArray, val config: FontConfig) {
     private fun rasterize(glyphIndex: Int, px: Int): CachedGlyph {
         synchronized(FreeTypeUtil.LIBRARY_LOCK) {
             setSize(px)
-
-            val flags = /*? if < 26.3 {*/ FreeType.FT_FT_LOAD_TARGET_LIGHT /*?} else {*/ /*FreeType.FT_LOAD_TARGET_LIGHT *//*?}*/
-            FreeType.FT_Load_Glyph(face, glyphIndex, flags).checkError("load glyph")
+            FreeType.FT_Load_Glyph(face, glyphIndex, loadFlags).checkError("load glyph")
             val slot = face.glyph() ?: error("no glyph slot")
             FreeType.FT_Render_Glyph(slot, FreeType.FT_RENDER_MODE_LIGHT).checkError("render glyph")
 
@@ -138,12 +146,13 @@ class LuminaFont(data: ByteArray, val config: FontConfig) {
 
             val left = slot.bitmap_left()
             val top = slot.bitmap_top()
-            val advance = slot.advance().x() / 64f
 
-            if (width == 0 || rows == 0) return CachedGlyph(null, left, top, advance)
+            advances[glyphKey(glyphIndex, px)] = slot.advance().x() / 64f
+
+            if (width == 0 || rows == 0) return CachedGlyph(null, left, top)
 
             val pixels = bmp.buffer(pitch * rows) ?: error("FreeType returned a ${width}x$rows bitmap with no buffer (glyph $glyphIndex, ${px}px)")
-            val [page, packed] = atlas.add(width, rows, pitch, pixels) ?: return CachedGlyph(null, left, top, advance).also {
+            val [page, packed] = atlas.add(width, rows, pitch, pixels) ?: return CachedGlyph(null, left, top).also {
                 Stella.LOGGER.warn("Lumina: glyph $glyphIndex at ${px}px is ${width}x$rows, larger than an atlas page")
             }
 
@@ -152,26 +161,32 @@ class LuminaFont(data: ByteArray, val config: FontConfig) {
             val u1 = (packed.x + packed.width) / config.atlasWidth.toFloat()
             val v1 = (packed.y + packed.height) / config.atlasHeight.toFloat()
 
-            return CachedGlyph(GlyphAtlas.Region(page, packed, u0, v0, u1, v1), left, top, advance)
+            return CachedGlyph(GlyphAtlas.Region(page, packed, u0, v0, u1, v1), left, top)
+        }
+    }
+
+    private fun advance(codePoint: Int, px: Int): Float {
+        val glyphIndex = charIndex(codePoint)
+        return advances.getOrPut(glyphKey(glyphIndex, px)) {
+            synchronized(FreeTypeUtil.LIBRARY_LOCK) {
+                setSize(px)
+                FreeType.FT_Load_Glyph(face, glyphIndex, loadFlags).checkError("load glyph")
+                val slot = face.glyph() ?: error("no glyph slot")
+                slot.advance().x() / 64f
+            }
         }
     }
 
     private fun getGlyph(codepoint: Int, px: Int): CachedGlyph {
-        check(!destroyed) { "Already destroyed" }
-        val clampedPx = px.coerceAtLeast(1)
         val glyphIndex = charIndex(codepoint)
-        val key = (glyphIndex.toLong() shl 32) or clampedPx.toLong()
-        return glyphs.getOrPut(key) { rasterize(glyphIndex, clampedPx)}
+        val key = glyphKey(glyphIndex, px)
+        return glyphs.getOrPut(key) { rasterize(glyphIndex, px)}
     }
 
-    private fun lineMetrics(px: Int): LineMetrics {
-        check(!destroyed) { "Already destroyed" }
-        val clampedPx = px.coerceAtLeast(1)
-        return metrics.getOrPut(clampedPx) {
-            synchronized(FreeTypeUtil.LIBRARY_LOCK) {
-                setSize(clampedPx)
-                LineMetrics.fromFace(face, clampedPx)
-            }
+    private fun lineMetrics(px: Int): LineMetrics = metrics.getOrPut(px) {
+        synchronized(FreeTypeUtil.LIBRARY_LOCK) {
+            setSize(px)
+            LineMetrics.fromFace(face, px)
         }
     }
 
@@ -185,26 +200,29 @@ class LuminaFont(data: ByteArray, val config: FontConfig) {
         FreeType.FT_Get_Char_Index(face, codepoint.toLong())
     }}
 
+    private fun glyphKey(glyphIndex: Int, px: Int): Long = (glyphIndex.toLong() shl 32) or px.toLong()
+
+    private inline fun forEachGlyph(text: String, px: Int, action: (codepoint: Int, penX: Float) -> Unit): Float {
+        var penX = 0f
+        var i = 0
+        while (i < text.length) {
+            val cp = text.codePointAt(i)
+            action(cp, penX)
+            penX += advance(cp, px)
+            i += Character.charCount(cp)
+        }
+        return penX
+    }
+
     private fun Int.checkError(type: String) {
         if (this == 0) return
         val reason = FreeType.FT_Error_String(this) ?: "code $this"
         error("FreeType error: $reason ($type)")
     }
 
-    private inline fun forEachGlyph(text: String, px: Int, action: (glyph: CachedGlyph, penX: Float) -> Unit): Float {
-        var penX = 0f
-        var i = 0
-        while (i < text.length) {
-            val cp = text.codePointAt(i)
-            val glyph = getGlyph(cp, px)
-            action(glyph, penX)
-            penX += glyph.advance
-            i += Character.charCount(cp)
-        }
-        return penX
-    }
-
     companion object {
+        private const val MAX_LAYOUTS = 1024
+
         fun fromResource(path: String, config: FontConfig = FontConfig.DEFAULT): LuminaFont = fromResource(Identifier.fromNamespaceAndPath(Stella.NAMESPACE, path), config)
         fun fromResource(resource: Identifier, config: FontConfig = FontConfig.DEFAULT): LuminaFont =
             resourceManager.getResource(resource)

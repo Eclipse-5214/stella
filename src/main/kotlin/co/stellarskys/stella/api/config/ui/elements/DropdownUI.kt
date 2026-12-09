@@ -17,17 +17,17 @@ class DropdownUI(initX: Float, initY: Float, val dropdown: Dropdown): ConfigSub(
     }
 
     override fun onRender(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
-        nvg.rect(BOX_X, BOX_Y, BOX_W, BOX_H, Palette.Base.rgb, 6f)
-        nvg.hollowRect(BOX_X, BOX_Y, BOX_W, BOX_H, 2f, Palette.Purple.withAlpha(100).rgb, 6f)
+        lumina.rect(BOX_X, BOX_Y, BOX_W, BOX_H, Palette.Base.rgb, 6f)
+        lumina.hollowRect(BOX_X, BOX_Y, BOX_W, BOX_H, 2f, Palette.Purple.withAlpha(100).rgb, 6f)
 
-        nvg.pushScissor(BOX_X + 4f, BOX_Y, BOX_W - 28f, BOX_H)
-        nvg.text(dropdown.options.getOrNull(dropdown.value as Int) ?: "None", BOX_X + 8f, BOX_Y + 7f, 14f, Palette.Text.rgb, nvg.inter)
-        nvg.popScissor()
+        lumina.pushScissor(BOX_X + 4f, BOX_Y, BOX_W - 28f, BOX_H)
+        lumina.text(dropdown.options.getOrNull(dropdown.value as Int) ?: "None", BOX_X + 8f, BOX_Y + 7f, 14f, Palette.Text.rgb)
+        lumina.popScissor()
 
-        nvg.pushPop {
-            nvg.translate(BOX_X + BOX_W - 14f, BOX_Y + (BOX_H / 2f))
-            nvg.rotate(Math.toRadians(caretRot).toFloat())
-            nvg.image(ConfigUI.caretImage, -7f, -7f, 14f, 14f, Palette.Text.rgb)
+        lumina.pushPop {
+            lumina.translate(BOX_X + BOX_W - 14f, BOX_Y + (BOX_H / 2f))
+            lumina.rotate(Math.toRadians(caretRot).toFloat())
+            lumina.image(ConfigUI.caretImage, -7f, -7f, 14f, 14f, Palette.Text.rgb)
         }
 
         hoveredIndex = if (expansion > 0.5f && isAreaHovered(0f, HEIGHT, width, expansionHeight, mouseX, mouseY)) {
@@ -36,17 +36,17 @@ class DropdownUI(initX: Float, initY: Float, val dropdown: Dropdown): ConfigSub(
     }
 
     override fun onExpand(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
-        nvg.pushScissor(0f, HEIGHT, width, height - HEIGHT)
-        nvg.rect(0f, HEIGHT, width, expansionHeight, Palette.Crust.withAlpha(100).rgb)
+        lumina.pushScissor(0f, HEIGHT, width, height - HEIGHT)
+        lumina.rect(0f, HEIGHT, width, expansionHeight, Palette.Crust.withAlpha(100).rgb)
 
         dropdown.options.forEachIndexed { i, opt ->
             val optY = HEIGHT + (i * OPTION_HEIGHT)
-            if (hoveredIndex == i) nvg.rect(8f, optY + 4f, width - 16f, OPTION_HEIGHT - 8f, Palette.Purple.withAlpha(100).rgb, 8f)
-            if (i == dropdown.value as Int) nvg.rect(4f, optY + 8f, 3f, OPTION_HEIGHT - 16f, Palette.Purple.rgb, 2f)
-            nvg.text(opt, 24f, optY + 12f, 15f, Palette.Text.rgb, nvg.inter)
+            if (hoveredIndex == i) lumina.rect(8f, optY + 4f, width - 16f, OPTION_HEIGHT - 8f, Palette.Purple.withAlpha(100).rgb, 8f)
+            if (i == dropdown.value as Int) lumina.rect(4f, optY + 8f, 3f, OPTION_HEIGHT - 16f, Palette.Purple.rgb, 2f)
+            lumina.text(opt, 24f, optY + 12f, 15f, Palette.Text.rgb)
         }
 
-        nvg.popScissor()
+        lumina.popScissor()
     }
 
     override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {

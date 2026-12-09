@@ -4,8 +4,8 @@ import co.stellarskys.stella.api.config.core.ColorPicker
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
 import co.stellarskys.stella.api.config.ui.base.ConfigSub
-import co.stellarskys.stella.api.horizon.nvg.TextBox
-import co.stellarskys.stella.api.luminav2.types.GradientType
+import co.stellarskys.stella.api.horizon.lumina.TextBox
+import co.stellarskys.stella.api.lumina.types.GradientType
 import co.stellarskys.stella.utils.Utils
 import co.stellarskys.stella.utils.Utils.toHex
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -41,20 +41,20 @@ class ColorPickerUI(initX: Float, initY: Float, val picker: ColorPicker): Config
     }
 
     override fun onRender(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
-        nvg.rect(width - 40f, 11f, 28f, 28f, (picker.value as Color).rgb, 14f)
+        lumina.rect(width - 40f, 11f, 28f, 28f, (picker.value as Color).rgb, 14f)
         if (draggingArea || draggingHue || draggingAlpha) updateFromMouse(mouseX, mouseY)
     }
 
     override fun onExpand(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
-        nvg.rect(0f, HEIGHT, width, height - HEIGHT, Palette.Crust.withAlpha(100).rgb)
+        lumina.rect(0f, HEIGHT, width, height - HEIGHT, Palette.Crust.withAlpha(100).rgb)
         val startY = HEIGHT + 12f
 
-        nvg.pushPop {
-            nvg.translate(16f, startY)
+        lumina.pushPop {
+            lumina.translate(16f, startY)
             drawRoundedSBArea(PICKER_SIZE)
-            nvg.translate(PICKER_SIZE + GAP, 0f)
+            lumina.translate(PICKER_SIZE + GAP, 0f)
             drawVerticalHueSlider(SLIDER_WIDTH, PICKER_SIZE)
-            nvg.translate(SLIDER_WIDTH + GAP, 0f)
+            lumina.translate(SLIDER_WIDTH + GAP, 0f)
             drawVerticalAlphaSlider(SLIDER_WIDTH, PICKER_SIZE)
         }
 
@@ -66,8 +66,8 @@ class ColorPickerUI(initX: Float, initY: Float, val picker: ColorPicker): Config
 
         var rx = 16f + hexBox.width + 20f
         recentColors.forEach {
-            nvg.rect(rx, rowY + 2f, 24f, 24f, it.rgb, 12f)
-            nvg.hollowRect(rx, rowY + 2f, 24f, 24f, 2f, Palette.Purple.withAlpha(150).rgb, 12f)
+            lumina.rect(rx, rowY + 2f, 24f, 24f, it.rgb, 12f)
+            lumina.hollowRect(rx, rowY + 2f, 24f, 24f, 2f, Palette.Purple.withAlpha(150).rgb, 12f)
             rx += 32f
         }
     }
@@ -138,26 +138,26 @@ class ColorPickerUI(initX: Float, initY: Float, val picker: ColorPicker): Config
     override fun keyPressed(keyCode: Int, modifiers: Int) = hexBox.keyPressed(keyCode, modifiers)
 
     private fun drawRoundedSBArea(s: Float) {
-        nvg.gradientRect(0f, 0f, s, s, -1, Color.HSBtoRGB(hsb[0], 1f, 1f), GradientType.LeftToRight, 6f)
-        nvg.gradientRect(0f, 0f, s, s, 0, 0xFF000000.toInt(), GradientType.TopToBottom, 6f)
-        nvg.hollowRect(hsb[1] * s - 3f, (1f - hsb[2]) * s - 3f, 6f, 6f, 2f, -1, 7f)
+        lumina.gradientRect(0f, 0f, s, s, -1, Color.HSBtoRGB(hsb[0], 1f, 1f), GradientType.LeftToRight, 6f)
+        lumina.gradientRect(0f, 0f, s, s, 0, 0xFF000000.toInt(), GradientType.TopToBottom, 6f)
+        lumina.hollowRect(hsb[1] * s - 3f, (1f - hsb[2]) * s - 3f, 6f, 6f, 2f, -1, 7f)
     }
 
     private fun drawVerticalHueSlider(w: Float, h: Float) {
         val s = h / 6f
-        for (i in 0..5) nvg.gradientRect(0f, i * s, w, s + 1f, Color.HSBtoRGB(i/6f, 1f, 1f), Color.HSBtoRGB((i+1)/6f, 1f, 1f), GradientType.TopToBottom)
-        nvg.rect(-2f, hsb[0] * h - 3f, w + 4f, 6f, -1, 2f)
+        for (i in 0..5) lumina.gradientRect(0f, i * s, w, s + 1f, Color.HSBtoRGB(i/6f, 1f, 1f), Color.HSBtoRGB((i+1)/6f, 1f, 1f), GradientType.TopToBottom)
+        lumina.rect(-2f, hsb[0] * h - 3f, w + 4f, 6f, -1, 2f)
     }
 
     private fun drawVerticalAlphaSlider(w: Float, h: Float) {
-        nvg.pushScissor(0f, 0f, w, h)
-        nvg.pushPop {
-            nvg.rect(0f, 0f, w, h, -1)
-            for (i in 0..(h / (w / 2f)).toInt()) nvg.rect(if (i % 2 == 0) 0f else w / 2f, i * (w / 2f), w / 2f, w / 2f, 0xFFCCCCCC.toInt())
+        lumina.pushScissor(0f, 0f, w, h)
+        lumina.pushPop {
+            lumina.rect(0f, 0f, w, h, -1)
+            for (i in 0..(h / (w / 2f)).toInt()) lumina.rect(if (i % 2 == 0) 0f else w / 2f, i * (w / 2f), w / 2f, w / 2f, 0xFFCCCCCC.toInt())
         }
-        nvg.gradientRect(0f, 0f, w, h, Color(Color.HSBtoRGB(hsb[0], hsb[1], hsb[2])).withAlpha(0).rgb, Color(Color.HSBtoRGB(hsb[0], hsb[1], hsb[2])).withAlpha(255).rgb, GradientType.TopToBottom)
-        nvg.popScissor()
-        nvg.rect(-2f, alpha * h - 3f, w + 4f, 6f, -1, 2f)
+        lumina.gradientRect(0f, 0f, w, h, Color(Color.HSBtoRGB(hsb[0], hsb[1], hsb[2])).withAlpha(0).rgb, Color(Color.HSBtoRGB(hsb[0], hsb[1], hsb[2])).withAlpha(255).rgb, GradientType.TopToBottom)
+        lumina.popScissor()
+        lumina.rect(-2f, alpha * h - 3f, w + 4f, 6f, -1, 2f)
     }
 
     companion object {

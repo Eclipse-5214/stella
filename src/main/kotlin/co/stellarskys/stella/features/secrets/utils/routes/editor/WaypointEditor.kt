@@ -3,20 +3,18 @@ package co.stellarskys.stella.features.secrets.utils.routes.editor
 import co.stellarskys.stella.api.config.ui.ConfigUI
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
-import co.stellarskys.stella.api.horizon.nvg.ParentElement
-import co.stellarskys.stella.api.horizon.nvg.TextBox
-import co.stellarskys.stella.api.horizon.nvg.addTo
-import co.stellarskys.stella.api.luminav2.LuminaV2
-import co.stellarskys.stella.api.luminav2.types.GradientType
+import co.stellarskys.stella.api.horizon.lumina.ParentElement
+import co.stellarskys.stella.api.horizon.lumina.TextBox
+import co.stellarskys.stella.api.horizon.lumina.addTo
+import co.stellarskys.stella.api.lumina.Lumina.drawLumina
+import co.stellarskys.stella.api.lumina.types.GradientType
 import co.stellarskys.stella.api.zenith.Aperture
 import co.stellarskys.stella.api.zenith.Zenith
 import co.stellarskys.stella.features.secrets.utils.routes.RouteRecorder
-import co.stellarskys.stella.utils.render.Render2D.drawLumina
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.core.BlockPos
 
 class WaypointEditor(val pos: BlockPos) : Aperture("Add Custom Waypoint") {
-    private val nvg get() = LuminaV2
     private val mouse = Zenith.Mouse
     private val mx get() = mouse.rawX.toFloat() / ConfigUI.UI_SCALE
     private val my get() = mouse.rawY.toFloat() / ConfigUI.UI_SCALE
@@ -27,27 +25,27 @@ class WaypointEditor(val pos: BlockPos) : Aperture("Add Custom Waypoint") {
             x = (rez.windowWidth / ConfigUI.UI_SCALE) / 2f - DIALOG_W / 2f
             y = (rez.windowHeight / ConfigUI.UI_SCALE) / 2f - DIALOG_H / 2f
 
-            nvg.push()
-            nvg.translate(x, y)
+            lumina.push()
+            lumina.translate(x, y)
 
-            nvg.rect(0f, 0f, DIALOG_W, DIALOG_H, Palette.Crust.rgb, 12f)
-            nvg.hollowGradientRect(0f, 0f, DIALOG_W, DIALOG_H, 2f, Palette.Purple.rgb, Palette.Mauve.rgb, GradientType.TopLeftToBottomRight, 12f)
+            lumina.rect(0f, 0f, DIALOG_W, DIALOG_H, Palette.Crust.rgb, 12f)
+            lumina.hollowGradientRect(0f, 0f, DIALOG_W, DIALOG_H, 2f, Palette.Purple.rgb, Palette.Mauve.rgb, GradientType.TopLeftToBottomRight, 12f)
 
-            nvg.text("Add Custom Waypoint", PADDING, TITLE_Y, 18f, Palette.Text.rgb, nvg.inter)
-            nvg.text("Position: (${pos.x}, ${pos.y}, ${pos.z})", PADDING, POS_Y, 13f, Palette.Subtext1.rgb, nvg.inter)
-            nvg.rect(PADDING, DIV1_Y, DIALOG_W - PADDING * 2f, 1f, Palette.Surface0.rgb)
+            lumina.text("Add Custom Waypoint", PADDING, TITLE_Y, 18f, Palette.Text.rgb)
+            lumina.text("Position: (${pos.x}, ${pos.y}, ${pos.z})", PADDING, POS_Y, 13f, Palette.Subtext1.rgb)
+            lumina.rect(PADDING, DIV1_Y, DIALOG_W - PADDING * 2f, 1f, Palette.Surface0.rgb)
 
-            nvg.text("Name", PADDING, NAME_LABEL_Y, 13f, Palette.Subtext0.rgb, nvg.inter)
-            nvg.rect(PADDING, DIV2_Y, DIALOG_W - PADDING * 2f, 1f, Palette.Surface0.rgb)
+            lumina.text("Name", PADDING, NAME_LABEL_Y, 13f, Palette.Subtext0.rgb)
+            lumina.rect(PADDING, DIV2_Y, DIALOG_W - PADDING * 2f, 1f, Palette.Surface0.rgb)
 
-            nvg.text("Color", PADDING, COLOR_LABEL_Y, 13f, Palette.Subtext0.rgb, nvg.inter)
+            lumina.text("Color", PADDING, COLOR_LABEL_Y, 13f, Palette.Subtext0.rgb)
 
-            nvg.rect(PADDING, DEPTH_SECTION_Y, DIALOG_W - PADDING * 2f, 1f, Palette.Surface0.rgb)
-            nvg.text("Depth Check", PADDING, DEPTH_SECTION_Y + 12f, 13f, Palette.Subtext0.rgb, nvg.inter)
+            lumina.rect(PADDING, DEPTH_SECTION_Y, DIALOG_W - PADDING * 2f, 1f, Palette.Surface0.rgb)
+            lumina.text("Depth Check", PADDING, DEPTH_SECTION_Y + 12f, 13f, Palette.Subtext0.rgb)
 
             elements.forEach { it.render(context, mouseX, mouseY, delta) }
 
-            nvg.pop()
+            lumina.pop()
         }
     }
 
@@ -80,11 +78,13 @@ class WaypointEditor(val pos: BlockPos) : Aperture("Add Custom Waypoint") {
 
     override fun onRender(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, tickDelta: Float) {
         context.fill(0, 0, width, height, 0x90000000.toInt())
-        context.drawLumina(false) {
-            nvg.push()
-            nvg.scale(ConfigUI.UI_SCALE, ConfigUI.UI_SCALE)
-            dialogPanel.render(context, mx, my, tickDelta)
-            nvg.pop()
+        context.drawLumina {
+            inWindow {
+                push()
+                scale(ConfigUI.UI_SCALE, ConfigUI.UI_SCALE)
+                dialogPanel.render(context, mx, my, tickDelta)
+                pop()
+            }
         }
     }
 

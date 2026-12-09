@@ -5,7 +5,7 @@ import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
 import co.stellarskys.stella.api.config.ui.base.ConfigBase
 import co.stellarskys.stella.api.horizon.animation.AnimType
-import co.stellarskys.stella.api.horizon.nvg.TextBox
+import co.stellarskys.stella.api.horizon.lumina.TextBox
 import co.stellarskys.stella.utils.Utils
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
@@ -49,13 +49,13 @@ class SliderUI(initX: Float, initY: Float, val slider: Slider): ConfigBase(initX
         valueInput.render(context, mouseX, mouseY, delta)
 
         // Slider Track & Knob
-        nvg.rect(trackX, trackY, trackW, 4f, Palette.Base.rgb, 2f)
-        nvg.rect(trackX, trackY, trackW * visualProgress, 4f, Palette.Purple.rgb, 2f)
-        nvg.rect(knobX - 6f, trackY - 4f, 12f, 12f, Palette.Text.rgb, 6f)
+        lumina.rect(trackX, trackY, trackW, 4f, Palette.Base.rgb, 2f)
+        lumina.rect(trackX, trackY, trackW * visualProgress, 4f, Palette.Purple.rgb, 2f)
+        lumina.rect(knobX - 6f, trackY - 4f, 12f, 12f, Palette.Text.rgb, 6f)
 
         if (dragging || !visualProgressAnim.done()) {
             val alpha = if (dragging) 150 else 0
-            if (alpha > 0) nvg.hollowRect(knobX - 8f, trackY - 6f, 16f, 16f, 2f, Palette.Purple.withAlpha(alpha).rgb, 8f)
+            if (alpha > 0) lumina.hollowRect(knobX - 8f, trackY - 6f, 16f, 16f, 2f, Palette.Purple.withAlpha(alpha).rgb, 8f)
         }
 
         if (dragging) updateValue(mouseX)

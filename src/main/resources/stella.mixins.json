@@ -16,8 +16,8 @@
     "MixinKeyboardHandler",
     "MixinLivingEntity",
     "MixinLocalPlayer",
+    "accessors.AccessorBufferBuilder",
     "accessors.AccessorContainer",
-    "accessors.AccessorMapState",
-    "accessors.AccessorPictureInPictureRenderer"
+    "accessors.AccessorMapState"
   ]
 }

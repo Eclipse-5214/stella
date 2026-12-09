@@ -1,13 +1,13 @@
-package co.stellarskys.stella.api.horizon.nvg
+package co.stellarskys.stella.api.horizon.lumina
 
 import co.stellarskys.stella.api.config.ui.ConfigUI
-import co.stellarskys.stella.api.luminav2.LuminaV2
-import co.stellarskys.stella.api.luminav2.types.LuminaFont
+import co.stellarskys.stella.api.lumina.Lumina
+import co.stellarskys.stella.api.lumina.types.LuminaFont
 import co.stellarskys.stella.api.zenith.Zenith
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 abstract class BaseElement {
-    val nvg get() = LuminaV2
+    val lumina get() = Lumina.current
     val rez get() = Zenith.Res
     val mouse = Zenith.Mouse
 
@@ -29,8 +29,8 @@ abstract class BaseElement {
     open fun isAreaHovered(rx: Float, ry: Float, rw: Float, rh: Float, mx: Float = mouse.rawX.toFloat() / ConfigUI.UI_SCALE, my: Float = mouse.rawY.toFloat()  / ConfigUI.UI_SCALE) =
         mx in (absoluteX + rx)..(absoluteX + rx + rw) && my in (absoluteY + ry)..(absoluteY + ry + rh)
 
-    open fun isTextHovered(text: String, rx: Float, ry: Float, size: Float = 16f, font: LuminaFont = nvg.inter, mx: Float = mouse.rawX.toFloat() / ConfigUI.UI_SCALE, my: Float = mouse.rawY.toFloat()  / ConfigUI.UI_SCALE) =
-        isAreaHovered(rx, ry, nvg.textWidth(text, size, font), size, mx, my)
+    open fun isTextHovered(text: String, rx: Float, ry: Float, size: Float = 16f, font: LuminaFont = Lumina.inter, mx: Float = mouse.rawX.toFloat() / ConfigUI.UI_SCALE, my: Float = mouse.rawY.toFloat()  / ConfigUI.UI_SCALE) =
+        isAreaHovered(rx, ry, Lumina.textWidth(text, size, font), size, mx, my)
 
     // Rendering
     abstract fun render(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float)

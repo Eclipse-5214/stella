@@ -2,8 +2,9 @@ package co.stellarskys.stella.features.msc.buttonUtils
 
 import co.stellarskys.stella.api.config.ui.ConfigUI.Companion.UI_SCALE
 import co.stellarskys.stella.api.config.ui.Palette
-import co.stellarskys.stella.api.horizon.nvg.BaseElement
-import co.stellarskys.stella.api.horizon.nvg.TextBox
+import co.stellarskys.stella.api.horizon.lumina.BaseElement
+import co.stellarskys.stella.api.horizon.lumina.TextBox
+import co.stellarskys.stella.api.lumina.Lumina
 import co.stellarskys.stella.utils.render.Render2D
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import tech.thatgravyboat.skyblockapi.platform.pushPop
@@ -41,20 +42,20 @@ class EditButtonPopup : BaseElement() {
     override fun render(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
         if (!visible) return
 
-        nvg.push()
-        nvg.translate(x, y)
+        lumina.push()
+        lumina.translate(x, y)
 
-        nvg.rect(0f, 0f, width, height, 0xEE000000.toInt(), 20f)
-        nvg.hollowRect(0f, 0f, width, height, 3f, Palette.Purple.rgb, 20f)
+        lumina.rect(0f, 0f, width, height, 0xEE000000.toInt(), 20f)
+        lumina.hollowRect(0f, 0f, width, height, 3f, Palette.Purple.rgb, 20f)
 
         val title = "Edit Button"
-        nvg.text(title, (width - nvg.textWidth(title, 48f, nvg.inter)) / 2f, 40f, 48f, Color.WHITE.rgb, nvg.inter)
+        lumina.text(title, (width - Lumina.textWidth(title, 48f)) / 2f, 40f, 48f, Color.WHITE.rgb)
 
         val previewSize = 160f
         val previewX = (width - previewSize) / 2f
         val previewY = 110f
-        nvg.rect(previewX, previewY, previewSize, previewSize, 0xFF111111.toInt(), 16f)
-        nvg.hollowRect(previewX, previewY, previewSize, previewSize, 2f, Palette.Purple.rgb, 16f)
+        lumina.rect(previewX, previewY, previewSize, previewSize, 0xFF111111.toInt(), 16f)
+        lumina.hollowRect(previewX, previewY, previewSize, previewSize, 2f, Palette.Purple.rgb, 16f)
 
         itemIdInput.render(context, mouseX, mouseY, delta)
         commandInput.render(context, mouseX, mouseY, delta)
@@ -63,30 +64,23 @@ class EditButtonPopup : BaseElement() {
         drawSimpleButton("Delete", 290f, 520f, 230f, 60f, Palette.Red.rgb, mouseX, mouseY)
 
         val isXHovered = isAreaHovered(width - 60f, 20f, 40f, 40f, mouseX, mouseY)
-        nvg.text("X", width - 50f, 30f, 40f, if (isXHovered) Palette.Red.rgb else Color.WHITE.rgb, nvg.inter)
-
-        nvg.pop()
+        lumina.text("X", width - 50f, 30f, 40f, if (isXHovered) Palette.Red.rgb else Color.WHITE.rgb)
 
         val stack = ButtonManager.getItem(itemIdInput.currentText)
-        val centerX = x + previewX + (previewSize / 2f)
-        val centerY = y + previewY + (previewSize / 2f)
-        val mcScale = rez.scaleFactor.toFloat()
-        val finalX = (centerX * UI_SCALE * nvg.dpr) / mcScale
-        val finalY = (centerY * UI_SCALE * nvg.dpr) / mcScale
-        val targetSizeInContext = (previewSize * UI_SCALE * nvg.dpr) / mcScale
-        val itemScale = targetSizeInContext / 16f
-        context.pushPop {
-            context.pose().translate(finalX, finalY)
-            context.pose().scale(itemScale, itemScale)
-            if(itemIdInput.currentText != "NONE") Render2D.renderItem(context, stack, -8f, -8f, 1f)
+        lumina.vanilla { ctx ->
+            ctx.pose().translate(previewX + previewSize / 2f, previewY + previewSize / 2f)
+            ctx.pose().scale(previewSize / 16f)
+            if(itemIdInput.currentText != "NONE") Render2D.renderItem(ctx, stack, -8f, -8f, 1f)
         }
+
+        lumina.pop()
     }
 
     private fun drawSimpleButton(label: String, bx: Float, by: Float, bw: Float, bh: Float, color: Int, mx: Float, my: Float) {
         val hovered = isAreaHovered(bx, by, bw, bh, mx, my)
-        nvg.rect(bx, by, bw, bh, if (hovered) color else color and 0x99FFFFFF.toInt(), 12f)
-        val tw = nvg.textWidth(label, 36f, nvg.inter)
-        nvg.text(label, bx + (bw - tw) / 2f, by + (bh / 2f) - 18f, 36f, Color.WHITE.rgb, nvg.inter)
+        lumina.rect(bx, by, bw, bh, if (hovered) color else color and 0x99FFFFFF.toInt(), 12f)
+        val tw = Lumina.textWidth(label, 36f, Lumina.inter)
+        lumina.text(label, bx + (bw - tw) / 2f, by + (bh / 2f) - 18f, 36f, Color.WHITE.rgb, Lumina.inter)
     }
 
     override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {

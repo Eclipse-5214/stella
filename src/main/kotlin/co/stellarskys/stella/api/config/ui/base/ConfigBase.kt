@@ -4,7 +4,7 @@ import co.stellarskys.stella.api.config.core.ConfigElement
 import co.stellarskys.stella.api.config.ui.ConfigUI
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
-import co.stellarskys.stella.api.horizon.nvg.BaseElement
+import co.stellarskys.stella.api.horizon.lumina.BaseElement
 import co.stellarskys.stella.utils.Utils
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
@@ -27,7 +27,7 @@ abstract class ConfigBase(initX: Float, initY: Float, val element: ConfigElement
             if (offsetAnim.done()) isAnimating = false
         }
 
-        nvg.pushPop {
+        lumina.pushPop {
             renderBase(context, mouseX, mouseY, delta)
         }
     }
@@ -36,13 +36,13 @@ abstract class ConfigBase(initX: Float, initY: Float, val element: ConfigElement
         if (isTextHovered(element.name,12f, 17f)) ConfigUI.tooltip.show(element)
         else ConfigUI.tooltip.hide(element)
 
-        nvg.translate(x, y)
-        nvg.pushScissor(0f, 0f, width, HEIGHT - offset)
-        nvg.rect(0f, 0f, width, HEIGHT, Palette.Crust.withAlpha(150).rgb)
-        nvg.text(element.name, 12f, 17f, 16f, Palette.Text.rgb, nvg.inter)
+        lumina.translate(x, y)
+        lumina.pushScissor(0f, 0f, width, HEIGHT - offset)
+        lumina.rect(0f, 0f, width, HEIGHT, Palette.Crust.withAlpha(150).rgb)
+        lumina.text(element.name, 12f, 17f, 16f, Palette.Text.rgb)
 
         onRender(context, mouseX, mouseY, delta)
-        nvg.popScissor()
+        lumina.popScissor()
     }
 
     override fun setVisibility(value: Boolean) {

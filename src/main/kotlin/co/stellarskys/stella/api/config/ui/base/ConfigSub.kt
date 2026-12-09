@@ -24,12 +24,12 @@ abstract class ConfigSub(initX: Float, initY: Float, element: ConfigElement, val
             if (expansionAnim.done() && offsetAnim.done()) isAnimating = false
         }
 
-        nvg.pushPop {
+        lumina.pushPop {
             renderBase(context, mouseX, mouseY, delta)
             if (expansion > 0.01f) {
-                nvg.pushScissor(0f, HEIGHT, width, height - HEIGHT)
+                lumina.pushScissor(0f, HEIGHT, width, height - HEIGHT)
                 onExpand(context, mouseX, mouseY, delta)
-                nvg.popScissor()
+                lumina.popScissor()
             }
         }
     }

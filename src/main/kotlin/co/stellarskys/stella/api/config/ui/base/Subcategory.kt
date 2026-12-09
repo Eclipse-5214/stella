@@ -3,7 +3,7 @@ package co.stellarskys.stella.api.config.ui.base
 import co.stellarskys.stella.api.config.core.ConfigSubcategory
 import co.stellarskys.stella.api.config.ui.ConfigUI
 import co.stellarskys.stella.api.config.ui.Palette
-import co.stellarskys.stella.api.horizon.nvg.ParentElement
+import co.stellarskys.stella.api.horizon.lumina.ParentElement
 import co.stellarskys.stella.api.zenith.Zenith
 import co.stellarskys.stella.utils.Utils
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -54,35 +54,35 @@ class Subcategory(initX: Float, initY: Float, val subcategory: ConfigSubcategory
             }
         }
 
-        nvg.push()
-        nvg.translate(x, y)
-        nvg.pushScissor(0f, 0f, width, height)
+        lumina.push()
+        lumina.translate(x, y)
+        lumina.pushScissor(0f, 0f, width, height)
 
         if (isTextHovered(subcategory.subName,12f, 17f)) ConfigUI.tooltip.show(subcategory)
         else ConfigUI.tooltip.hide(subcategory)
 
-        nvg.rect(0f, 0f, width, HEIGHT, Palette.Crust.rgb)
-        nvg.rect(4f, 4f, width - 8f, HEIGHT - 8, buttonColor.rgb, 10f)
-        nvg.text(subcategory.subName, 12f, 17f, 16f, textColor.rgb, nvg.inter)
+        lumina.rect(0f, 0f, width, HEIGHT, Palette.Crust.rgb)
+        lumina.rect(4f, 4f, width - 8f, HEIGHT - 8, buttonColor.rgb, 10f)
+        lumina.text(subcategory.subName, 12f, 17f, 16f, textColor.rgb)
 
         if (!visibleElements.isEmpty()) {
-            nvg.push()
-            nvg.translate(width - 20f, 25f)
-            nvg.rotate(Math.toRadians(dropdownRot).toFloat())
-            nvg.image(ConfigUI.caretImage, -10f, -10f, 20f, 20f, textColor.rgb)
-            nvg.pop()
+            lumina.push()
+            lumina.translate(width - 20f, 25f)
+            lumina.rotate(Math.toRadians(dropdownRot).toFloat())
+            lumina.image(ConfigUI.caretImage, -10f, -10f, 20f, 20f, textColor.rgb)
+            lumina.pop()
         }
 
         if (open || !offsetDeleagte.done()) {
-            nvg.pushScissor(0f, HEIGHT, width, getEH() + elementOffset)
+            lumina.pushScissor(0f, HEIGHT, width, getEH() + elementOffset)
             elements.forEach {
                 it.render(context, mouseX, mouseY, delta)
             }
-            nvg.popScissor()
+            lumina.popScissor()
         }
 
-        nvg.popScissor()
-        nvg.pop()
+        lumina.popScissor()
+        lumina.pop()
     }
 
     override fun setVisibility(value: Boolean) {

@@ -1,6 +1,6 @@
-package co.stellarskys.stella.api.luminav2.types
+package co.stellarskys.stella.api.lumina.types
 
-import co.stellarskys.stella.api.luminav2.types.GlyphAtlas.*
+import co.stellarskys.stella.api.lumina.types.GlyphAtlas.*
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals

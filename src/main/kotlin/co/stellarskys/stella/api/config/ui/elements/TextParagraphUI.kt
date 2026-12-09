@@ -4,6 +4,7 @@ import co.stellarskys.stella.api.config.core.TextParagraph
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
 import co.stellarskys.stella.api.config.ui.base.ConfigBase
+import co.stellarskys.stella.api.lumina.Lumina
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import java.awt.Color
 
@@ -42,15 +43,15 @@ class TextParagraphUI(initX: Float, initY: Float, val paragraph: TextParagraph):
             if (offsetAnim.done()) isAnimating = false
         }
 
-        nvg.pushPop {
-            nvg.translate(x, y)
-            nvg.pushScissor(0f, 0f, width, HEIGHT - offset)
-            nvg.rect(0f, 0f, width, HEIGHT, Palette.Crust.withAlpha(150).rgb)
+        lumina.pushPop {
+            lumina.translate(x, y)
+            lumina.pushScissor(0f, 0f, width, HEIGHT - offset)
+            lumina.rect(0f, 0f, width, HEIGHT, Palette.Crust.withAlpha(150).rgb)
 
             val titleHeight = drawMinecraftText("§f${paragraph.name}", 12f, 12f, 16f, width - 24f)
             drawMinecraftText("§7${paragraph.description}", 12f, 12f + titleHeight + 4f, 14f, width - 24f)
 
-            nvg.popScissor()
+            lumina.popScissor()
         }
     }
 
@@ -66,8 +67,8 @@ class TextParagraphUI(initX: Float, initY: Float, val paragraph: TextParagraph):
             if (lineWords.isEmpty()) return
             var cursorX = xPos
             for ((word, color) in lineWords) {
-                nvg.text(word, cursorX, cursorY, size, color, nvg.inter)
-                cursorX += nvg.textWidth(word, size, nvg.inter)
+                lumina.text(word, cursorX, cursorY, size, color)
+                cursorX += Lumina.textWidth(word, size)
             }
             cursorY += lineHeight
             lineWords.clear()
@@ -81,7 +82,7 @@ class TextParagraphUI(initX: Float, initY: Float, val paragraph: TextParagraph):
                 }
                 token == "\n" -> flushLine()
                 else -> {
-                    val wordWidth = nvg.textWidth(token, size, nvg.inter)
+                    val wordWidth = Lumina.textWidth(token, size)
                     if (lineWidth + wordWidth > maxWidth && lineWords.isNotEmpty()) {
                         flushLine()
                     }
@@ -100,7 +101,7 @@ class TextParagraphUI(initX: Float, initY: Float, val paragraph: TextParagraph):
         var cursorX = 0f
         val clean = text.replace(Regex("§."), "")
         for (word in clean.split(Regex("(?<=\\n)|(?=\\n)| "))) {
-            val w = nvg.textWidth(word, size, nvg.inter)
+            val w = Lumina.textWidth(word, size)
             if (cursorX + w > maxWidth && cursorX > 0f) {
                 cursorX = w
                 lines++

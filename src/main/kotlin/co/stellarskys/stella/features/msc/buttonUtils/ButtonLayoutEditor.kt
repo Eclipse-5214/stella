@@ -1,11 +1,11 @@
 package co.stellarskys.stella.features.msc.buttonUtils
 
 import co.stellarskys.stella.api.config.ui.ConfigUI.Companion.UI_SCALE
-import co.stellarskys.stella.api.luminav2.LuminaV2
+import co.stellarskys.stella.api.lumina.Lumina
+import co.stellarskys.stella.api.lumina.Lumina.drawLumina
 import co.stellarskys.stella.api.zenith.Aperture
 import co.stellarskys.stella.api.zenith.Zenith
 import co.stellarskys.stella.utils.render.Render2D
-import co.stellarskys.stella.utils.render.Render2D.drawLumina
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 class ButtonLayoutEditor : Aperture() {
@@ -23,7 +23,7 @@ class ButtonLayoutEditor : Aperture() {
         val invY = (height - 166) / 2
 
         context.drawLumina {
-            LuminaV2.hollowRect(
+            hollowRect(
                 invX.toFloat(),
                 invY.toFloat(),
                 176f,
@@ -35,9 +35,9 @@ class ButtonLayoutEditor : Aperture() {
 
             for (anchor in AnchorType.entries) {
                 for (index in 0 until anchor.slots) {
-                    val (x, y) = ButtonManager.resolveAnchorPosition(anchor, index, invX, invY)
+                    val [x, y] = ButtonManager.resolveAnchorPosition(anchor, index, invX, invY)
 
-                    LuminaV2.hollowRect(
+                    Lumina.current.hollowRect(
                         x.toFloat(),
                         y.toFloat(),
                         slotSize.toFloat(),
@@ -59,12 +59,12 @@ class ButtonLayoutEditor : Aperture() {
                     }
                 }
             }
-        }
 
-        context.drawLumina(false) {
-            LuminaV2.pushPop {
-                LuminaV2.scale(UI_SCALE, UI_SCALE)
-                popup.render(context, mx, my, tickDelta)
+            inWindow {
+                pushPop {
+                    scale(UI_SCALE, UI_SCALE)
+                    popup.render(context, mx, my, tickDelta)
+                }
             }
         }
 

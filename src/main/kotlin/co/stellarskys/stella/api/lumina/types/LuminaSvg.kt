@@ -1,4 +1,4 @@
-package co.stellarskys.stella.api.luminav2.types
+package co.stellarskys.stella.api.lumina.types
 
 import co.stellarskys.stella.Stella
 import co.stellarskys.stella.api.zenith.resourceManager

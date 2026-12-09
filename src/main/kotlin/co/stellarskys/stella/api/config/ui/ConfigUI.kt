@@ -6,13 +6,14 @@ import co.stellarskys.stella.api.config.ui.base.Subcategory
 import co.stellarskys.stella.api.config.ui.base.Tooltip
 import co.stellarskys.stella.api.config.ui.elements.*
 import co.stellarskys.stella.api.horizon.animation.AnimType
-import co.stellarskys.stella.api.horizon.nvg.BaseElement
-import co.stellarskys.stella.api.horizon.nvg.ParentElement
-import co.stellarskys.stella.api.horizon.nvg.TextHandler
-import co.stellarskys.stella.api.luminav2.LuminaV2
-import co.stellarskys.stella.api.luminav2.types.GradientType
-import co.stellarskys.stella.api.luminav2.types.LuminaImage
-import co.stellarskys.stella.api.luminav2.types.LuminaSvg
+import co.stellarskys.stella.api.horizon.lumina.BaseElement
+import co.stellarskys.stella.api.horizon.lumina.ParentElement
+import co.stellarskys.stella.api.horizon.lumina.TextHandler
+import co.stellarskys.stella.api.lumina.Lumina
+import co.stellarskys.stella.api.lumina.Lumina.drawLumina
+import co.stellarskys.stella.api.lumina.types.GradientType
+import co.stellarskys.stella.api.lumina.types.LuminaImage
+import co.stellarskys.stella.api.lumina.types.LuminaSvg
 import co.stellarskys.stella.api.zenith.*
 import co.stellarskys.stella.hud.HUDEditor
 import co.stellarskys.stella.utils.Utils
@@ -32,7 +33,7 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
     private val revealDelegate = Utils.animate<Float>(0.0375, AnimType.EASE_OUT)
     private var reveal by revealDelegate
     private var opening = true
-    private val nvg get() = LuminaV2
+    private val lumina get() = Lumina.current
     private val rez get() = Zenith.Res
     private val mouse = Zenith.Mouse
     private val mx get() = mouse.rawX.toFloat() / UI_SCALE
@@ -46,7 +47,7 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
             needsVisibilityUpdate = true
             scheduleVisibilityUpdate(config)
         },
-        font = nvg.inter,
+        font = Lumina.inter,
         fontSize = 18f,
         textColor = Palette.Text.rgb,
         filter = { it.isLetterOrDigit() || it.isWhitespace() },
@@ -60,7 +61,7 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
 
     init {
         var sx = 20f
-        categories.forEach { (title, category) ->
+        categories.forEach { [title, category] ->
             val panel = buildCategory(sx, 100f, category, title, config)
             sx += panel.width + 20f
         }
@@ -92,25 +93,24 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
     override fun onRender(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, tickDelta: Float) {
         super.onRender(context, mouseX, mouseY, tickDelta)
 
-        val renderBlock: () -> Unit = {
-            nvg.pushPop {
-                applyOpeningScissor()
-                nvg.scale(UI_SCALE, UI_SCALE)
+        context.drawLumina {
+            inWindow {
+                pushPop {
+                    applyOpeningScissor()
+                    scale(UI_SCALE, UI_SCALE)
 
-                drawHeader()
-                panels.forEach {
-                    it.render(context, mx, my, tickDelta)
+                    drawHeader()
+                    panels.forEach {
+                        it.render(context, mx, my, tickDelta)
+                    }
+
+                    tooltip.render(context, mx, my, tickDelta)
+
+                    drawSearchBar(context, tickDelta)
+                    popScissor()
                 }
-
-                tooltip.render(context, mx, my, tickDelta)
-
-                drawSearchBar(context, tickDelta)
-                nvg.popScissor()
             }
         }
-
-        renderBlock()
-        nvg.flush(context)
     }
 
     private fun buildCategory(x: Float, y: Float, category: ConfigCategory, title: String, config: Config): Panel {
@@ -221,13 +221,13 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
 
     fun drawHeader() {
         val swx = (rez.windowWidth / UI_SCALE) / 2
-        nvg.pushPop {
-            nvg.translate(swx - 100f, 20f)
-            nvg.rect(0f, 0f, 200f, 60f, Palette.Crust.rgb, 30f)
+        lumina.pushPop {
+            lumina.translate(swx - 100f, 20f)
+            lumina.rect(0f, 0f, 200f, 60f, Palette.Crust.rgb, 30f)
             drawPlayer(20f, 5f, 50f, 50f,  6f)
-            nvg.text(player?.name?.stripped ?: "",80f, 10f, 20f, Palette.Text.rgb, nvg.inter)
-            nvg.text("Stella User",80f, 34f, 16f, Palette.Subtext1.rgb, nvg.inter)
-            nvg.hollowGradientRect(0f, 0f, 200f, 60f, 2f, Palette.Purple.rgb, Palette.Mauve.rgb, GradientType.TopLeftToBottomRight, 30f)
+            lumina.text(player?.name?.stripped ?: "",80f, 10f, 20f, Palette.Text.rgb)
+            lumina.text("Stella User",80f, 34f, 16f, Palette.Subtext1.rgb)
+            lumina.hollowGradientRect(0f, 0f, 200f, 60f, 2f, Palette.Purple.rgb, Palette.Mauve.rgb, GradientType.TopLeftToBottomRight, 30f)
         }
     }
 
@@ -236,26 +236,26 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
         val bx = swx - 150f
         val by = (rez.windowHeight / UI_SCALE) - 100f
 
-        nvg.pushPop {
-            nvg.translate(bx, by)
-            nvg.rect(0f, 0f, 250f, 40f, Palette.Crust.rgb, 8f)
-            nvg.hollowGradientRect(
+        lumina.pushPop {
+            lumina.translate(bx, by)
+            lumina.rect(0f, 0f, 250f, 40f, Palette.Crust.rgb, 8f)
+            lumina.hollowGradientRect(
                 0f, 0f, 250f, 40f, 2f,
                 Palette.Purple.rgb, Palette.Mauve.rgb,
                 GradientType.LeftToRight, 8f
             )
 
-            if (searchQuery.isEmpty() && !searchHandler.isFocused) nvg.text("Search settings...", 10f, 11f, 18f, Palette.Overlay0.rgb, nvg.inter)
+            if (searchQuery.isEmpty() && !searchHandler.isFocused) lumina.text("Search settings...", 10f, 11f, 18f, Palette.Overlay0.rgb)
 
-            nvg.translate(260f, 0f)
-            nvg.rect(0f, 0f, 40f, 40f, Palette.Crust.rgb, 8f)
-            nvg.hollowGradientRect(
+            lumina.translate(260f, 0f)
+            lumina.rect(0f, 0f, 40f, 40f, Palette.Crust.rgb, 8f)
+            lumina.hollowGradientRect(
                 0f, 0f, 40f, 40f, 2f,
                 Palette.Purple.rgb, Palette.Mauve.rgb,
                 GradientType.LeftToRight, 8f
             )
 
-            nvg.image(pencilImage, 2.5f, 2.5f, 35f, 35f, Palette.Text.rgb)
+            lumina.image(pencilImage, 2.5f, 2.5f, 35f, 35f, Palette.Text.rgb)
         }
 
         searchHandler.x = bx
@@ -276,8 +276,8 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
             val nativeImage = (textureManager.getTexture(skin) as? DynamicTexture)?.pixels ?: return
             LuminaImage(nativeImage, borrowing = true)
         }.let { id ->
-            nvg.image(id, 64, 64, 8, 8, 8, 8, x, y, width, height, radius)
-            nvg.image(id, 64, 64, 40, 8, 8, 8, x, y, width, height, radius)
+            lumina.image(id, 64, 64, 8, 8, 8, 8, x, y, width, height, radius)
+            lumina.image(id, 64, 64, 40, 8, 8, 8, x, y, width, height, radius)
         }
     }
 
@@ -295,7 +295,7 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
         val x = cx - halfW
         val width = reveal
 
-        nvg.pushScissor(x, 0f, width, sh)
+        lumina.pushScissor(x, 0f, width, sh)
     }
 
 

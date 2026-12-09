@@ -2,7 +2,8 @@ package co.stellarskys.stella.features.dungeons.adg.editor
 
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
-import co.stellarskys.stella.api.horizon.nvg.BaseElement
+import co.stellarskys.stella.api.horizon.lumina.BaseElement
+import co.stellarskys.stella.api.lumina.Lumina
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 class SegmentedSelector<T>(
@@ -16,29 +17,29 @@ class SegmentedSelector<T>(
     private val segmentWidth get() = width / options.size
 
     override fun render(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
-        nvg.push()
-        nvg.translate(x, y)
+        lumina.push()
+        lumina.translate(x, y)
 
-        nvg.rect(0f, 0f, width, height, Palette.Base.rgb, 8f)
-        nvg.hollowRect(0f, 0f, width, height, 1f, Palette.Purple.withAlpha(50).rgb, 8f)
+        lumina.rect(0f, 0f, width, height, Palette.Base.rgb, 8f)
+        lumina.hollowRect(0f, 0f, width, height, 1f, Palette.Purple.withAlpha(50).rgb, 8f)
 
         options.forEachIndexed { index, option ->
             val segmentX = index * segmentWidth
             val selected = option == value
 
             when {
-                selected -> nvg.rect(segmentX + 2f, 2f, segmentWidth - 4f, height - 4f, Palette.Purple.rgb, 6f)
+                selected -> lumina.rect(segmentX + 2f, 2f, segmentWidth - 4f, height - 4f, Palette.Purple.rgb, 6f)
                 isAreaHovered(segmentX, 0f, segmentWidth, height) ->
-                    nvg.rect(segmentX + 2f, 2f, segmentWidth - 4f, height - 4f, Palette.Surface0.rgb, 6f)
+                    lumina.rect(segmentX + 2f, 2f, segmentWidth - 4f, height - 4f, Palette.Surface0.rgb, 6f)
             }
 
             val label = display(option)
-            val textWidth = nvg.textWidth(label, 13f, nvg.inter)
+            val textWidth = Lumina.textWidth(label, 13f)
             val textColor = if (selected) Palette.Text.rgb else Palette.Subtext0.rgb
-            nvg.text(label, segmentX + segmentWidth / 2f - textWidth / 2f, height / 2f - 6.5f, 13f, textColor, nvg.inter)
+            lumina.text(label, segmentX + segmentWidth / 2f - textWidth / 2f, height / 2f - 6.5f, 13f, textColor)
         }
 
-        nvg.pop()
+        lumina.pop()
     }
 
     override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {

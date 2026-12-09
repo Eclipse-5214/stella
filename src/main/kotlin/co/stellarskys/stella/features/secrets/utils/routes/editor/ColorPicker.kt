@@ -2,9 +2,9 @@ package co.stellarskys.stella.features.secrets.utils.routes.editor
 
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
-import co.stellarskys.stella.api.horizon.nvg.BaseElement
-import co.stellarskys.stella.api.horizon.nvg.TextBox
-import co.stellarskys.stella.api.luminav2.types.GradientType
+import co.stellarskys.stella.api.horizon.lumina.BaseElement
+import co.stellarskys.stella.api.horizon.lumina.TextBox
+import co.stellarskys.stella.api.lumina.types.GradientType
 import co.stellarskys.stella.utils.Utils
 import co.stellarskys.stella.utils.Utils.toHex
 import net.minecraft.client.gui.GuiGraphicsExtractor
@@ -40,13 +40,13 @@ class ColorPicker(pickerWidth: Float) : BaseElement() {
     override fun render(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
         if (draggingArea || draggingHue) updateFromMouse(mouseX, mouseY)
 
-        nvg.push()
-        nvg.translate(x, y)
+        lumina.push()
+        lumina.translate(x, y)
         drawSBArea(0f, 0f, PICKER_SIZE)
         drawHueSlider(PICKER_SIZE + GAP, 0f, SLIDER_W, PICKER_SIZE)
         hexBox.render(context, mouseX, mouseY, delta)
         drawSwatch(108f, PICKER_SIZE + 10f, 30f, 30f)
-        nvg.pop()
+        lumina.pop()
     }
 
     override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {
@@ -83,20 +83,20 @@ class ColorPicker(pickerWidth: Float) : BaseElement() {
     }
 
     private fun drawSBArea(lx: Float, ly: Float, s: Float) {
-        nvg.gradientRect(lx, ly, s, s, -1, Color.HSBtoRGB(hsb[0], 1f, 1f), GradientType.LeftToRight, 6f)
-        nvg.gradientRect(lx, ly, s, s, 0, 0xFF000000.toInt(), GradientType.TopToBottom, 6f)
-        nvg.hollowRect(lx + hsb[1] * s - 3f, ly + (1f - hsb[2]) * s - 3f, 6f, 6f, 2f, -1, 7f)
+        lumina.gradientRect(lx, ly, s, s, -1, Color.HSBtoRGB(hsb[0], 1f, 1f), GradientType.LeftToRight, 6f)
+        lumina.gradientRect(lx, ly, s, s, 0, 0xFF000000.toInt(), GradientType.TopToBottom, 6f)
+        lumina.hollowRect(lx + hsb[1] * s - 3f, ly + (1f - hsb[2]) * s - 3f, 6f, 6f, 2f, -1, 7f)
     }
 
     private fun drawHueSlider(lx: Float, ly: Float, w: Float, h: Float) {
         val step = h / 6f
-        for (i in 0..5) nvg.gradientRect(lx, ly + i * step, w, step + 1f, Color.HSBtoRGB(i / 6f, 1f, 1f), Color.HSBtoRGB((i + 1) / 6f, 1f, 1f), GradientType.TopToBottom)
-        nvg.rect(lx - 2f, ly + hsb[0] * h - 3f, w + 4f, 6f, -1, 2f)
+        for (i in 0..5) lumina.gradientRect(lx, ly + i * step, w, step + 1f, Color.HSBtoRGB(i / 6f, 1f, 1f), Color.HSBtoRGB((i + 1) / 6f, 1f, 1f), GradientType.TopToBottom)
+        lumina.rect(lx - 2f, ly + hsb[0] * h - 3f, w + 4f, 6f, -1, 2f)
     }
 
     private fun drawSwatch(lx: Float, ly: Float, w: Float, h: Float) {
-        nvg.rect(lx, ly, w, h, currentColor.rgb, 4f)
-        nvg.hollowRect(lx, ly, w, h, 1f, Palette.Surface1.rgb, 4f)
+        lumina.rect(lx, ly, w, h, currentColor.rgb, 4f)
+        lumina.hollowRect(lx, ly, w, h, 1f, Palette.Surface1.rgb, 4f)
     }
 
     companion object {

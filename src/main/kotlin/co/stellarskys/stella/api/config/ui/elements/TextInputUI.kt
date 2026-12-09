@@ -4,7 +4,7 @@ import co.stellarskys.stella.api.config.core.TextInput
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.Palette.withAlpha
 import co.stellarskys.stella.api.config.ui.base.ConfigBase
-import co.stellarskys.stella.api.horizon.nvg.TextBox
+import co.stellarskys.stella.api.horizon.lumina.TextBox
 import net.minecraft.client.gui.GuiGraphicsExtractor
 
 class TextInputUI(initX: Float, initY: Float, val input: TextInput): ConfigBase(initX, initY, input, 72f) {

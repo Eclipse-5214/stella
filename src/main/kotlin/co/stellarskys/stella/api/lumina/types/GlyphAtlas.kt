@@ -1,6 +1,6 @@
-package co.stellarskys.stella.api.luminav2.types
+package co.stellarskys.stella.api.lumina.types
 
-import co.stellarskys.stella.api.luminav2.types.LuminaFont.FontConfig
+import co.stellarskys.stella.api.lumina.types.LuminaFont.FontConfig
 import com.mojang.blaze3d.platform.NativeImage
 import java.nio.ByteBuffer
 import kotlin.math.max

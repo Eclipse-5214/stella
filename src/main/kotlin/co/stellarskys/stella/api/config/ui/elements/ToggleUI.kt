@@ -22,9 +22,9 @@ class ToggleUI(initX: Float, initY: Float, val toggle: Toggle): ConfigBase(initX
     }
 
     override fun onRender(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
-        nvg.translate(width - 60f, 14f,)
-        nvg.rect(0f, 0f, 42f, HEIGHT - 28, trackColor.rgb, (HEIGHT - 28) / 2)
-        nvg.rect(thumbX, 2f, 18f, 18f, thumbColor.rgb, 9f)
+        lumina.translate(width - 60f, 14f,)
+        lumina.rect(0f, 0f, 42f, HEIGHT - 28, trackColor.rgb, (HEIGHT - 28) / 2)
+        lumina.rect(thumbX, 2f, 18f, 18f, thumbColor.rgb, 9f)
     }
 
     override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {

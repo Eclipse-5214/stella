@@ -4,6 +4,7 @@ import co.stellarskys.stella.api.config.core.Button
 import co.stellarskys.stella.api.config.ui.Palette
 import co.stellarskys.stella.api.config.ui.base.ConfigBase
 import co.stellarskys.stella.api.horizon.animation.AnimType
+import co.stellarskys.stella.api.lumina.Lumina
 import co.stellarskys.stella.utils.Utils
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import java.awt.Color
@@ -15,11 +16,11 @@ class ButtonUI(initX: Float, initY: Float, val button: Button): ConfigBase(initX
     init { buttonColor = Palette.Base }
 
     override fun onRender(context: GuiGraphicsExtractor, mouseX: Float, mouseY: Float, delta: Float) {
-        nvg.translate(width - 80f, 8f,)
-        nvg.rect(0f, 0f, 64f, HEIGHT - 16, buttonColor.rgb, 10f)
+        lumina.translate(width - 80f, 8f,)
+        lumina.rect(0f, 0f, 64f, HEIGHT - 16, buttonColor.rgb, 10f)
 
-        val sw = nvg.textWidth(button.placeholder, 16f, nvg.inter)
-        nvg.text(button.placeholder, 32f - sw / 2, 9f, 16f, Palette.Text.rgb, nvg.inter)
+        val sw = Lumina.textWidth(button.placeholder, 16f)
+        lumina.text(button.placeholder, 32f - sw / 2, 9f, 16f, Palette.Text.rgb)
     }
 
     override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {

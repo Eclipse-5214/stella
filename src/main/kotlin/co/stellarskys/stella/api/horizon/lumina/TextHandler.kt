@@ -1,8 +1,9 @@
-package co.stellarskys.stella.api.horizon.nvg
+package co.stellarskys.stella.api.horizon.lumina
 
 import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.api.handlers.Chronos.millis
-import co.stellarskys.stella.api.luminav2.types.LuminaFont
+import co.stellarskys.stella.api.lumina.Lumina
+import co.stellarskys.stella.api.lumina.types.LuminaFont
 import co.stellarskys.stella.api.zenith.Zenith
 import co.stellarskys.stella.api.zenith.Zenith.Keys
 import co.stellarskys.stella.api.zenith.Zenith.Keys.isCtrlDown
@@ -73,9 +74,9 @@ class TextHandler(
             updateCaretPosition()
         }
 
-        nvg.pushScissor(x, y, width, height)
+        lumina.pushScissor(x, y, width, height)
 
-        val totalTextWidth = nvg.textWidth(text, fontSize, font)
+        val totalTextWidth = Lumina.textWidth(text, fontSize, font)
         val availableWidth = width - (textSidePadding * 2f)
         val centeringOffset = if (centerIfSmall && totalTextWidth < availableWidth) {
             (availableWidth - totalTextWidth) / 2f
@@ -85,18 +86,18 @@ class TextHandler(
         val textY = y + (height / 2f) - (fontSize / 2f)
 
         if (selectionWidth != 0f) {
-            val selX = nvg.textWidth(text.substring(0, minOf(selection, caret)), fontSize, font)
-            nvg.rect(renderX + selX, textY, abs(selectionWidth), fontSize, 0x665555FF)
+            val selX = Lumina.textWidth(text.substring(0, minOf(selection, caret)), fontSize, font)
+            lumina.rect(renderX + selX, textY, abs(selectionWidth), fontSize, 0x665555FF)
         }
 
-        nvg.text(text, renderX, textY, fontSize, textColor, font)
+        lumina.text(text, renderX, textY, fontSize, textColor, font)
 
         if (isFocused && caretBlinkTime.since.millis % 1000 < 500) {
             val cx = renderX + caretX
-            if (cx in x..(x + width)) nvg.rect(cx, textY, 2f, fontSize, textColor, 1f)
+            if (cx in x..(x + width)) lumina.rect(cx, textY, 2f, fontSize, textColor, 1f)
         }
 
-        nvg.popScissor()
+        lumina.popScissor()
     }
 
     override fun mouseClicked(mouseX: Float, mouseY: Float, button: Int): Boolean {
@@ -166,8 +167,8 @@ class TextHandler(
             cachedPosSelection = selection
             cachedPosFontSize = fontSize
             cachedPosFont = font
-            caretX = nvg.textWidth(curText.substring(0, caret), fontSize, font)
-            val anchorX = nvg.textWidth(curText.substring(0, selection), fontSize, font)
+            caretX = Lumina.textWidth(curText.substring(0, caret), fontSize, font)
+            val anchorX = Lumina.textWidth(curText.substring(0, selection), fontSize, font)
             selectionWidth = caretX - anchorX
         }
 
@@ -201,14 +202,14 @@ class TextHandler(
     }
 
     private fun caretFromMouse(mouseX: Float) {
-        val totalTextWidth = nvg.textWidth(text, fontSize, font)
+        val totalTextWidth = Lumina.textWidth(text, fontSize, font)
         val availableWidth = width - (textSidePadding * 2f)
         val centeringOffset = if (centerIfSmall && totalTextWidth < availableWidth) {
             (availableWidth - totalTextWidth) / 2f
         } else 0f
 
         val localX = mouseX - (absoluteX - textOffset + centeringOffset + textSidePadding)
-        caret = (0..text.length).minByOrNull { abs(nvg.textWidth(text.substring(0, it), fontSize, font) - localX) } ?: 0
+        caret = (0..text.length).minByOrNull { abs(Lumina.textWidth(text.substring(0, it), fontSize, font) - localX) } ?: 0
     }
 
     private fun saveState() {

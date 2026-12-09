@@ -1,4 +1,4 @@
-package co.stellarskys.stella.api.horizon.nvg
+package co.stellarskys.stella.api.horizon.lumina
 
 abstract class ParentElement : BaseElement() {
     val elements = mutableListOf<BaseElement>()
