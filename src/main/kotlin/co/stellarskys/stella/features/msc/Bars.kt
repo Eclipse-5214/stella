@@ -293,7 +293,7 @@ object Bars : Feature("bars", true) {
 
     private fun drawBar(context: GuiGraphicsExtractor, mainWidth: Float, secondaryWidth: Float, showSecondary: Boolean, mainColor: Color, secondaryColor: Color, barWidth: Float = 80f) {
         context.drawLumina {
-            pushPopMask( { rect(0f, 0f, barWidth, 5f, -1, 3f) } ) {
+            clip(0f, 0f, barWidth, 5f, 3f) {
                 rect(0f, 0f, barWidth, 5f, Color.BLACK.rgb)
                 rect(-1f, 0f, mainWidth, 5f, mainColor.rgb, 3f)
                 if (showSecondary) {

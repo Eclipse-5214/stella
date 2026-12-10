@@ -5,7 +5,6 @@ import co.stellarskys.stella.api.zenith.Zenith
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.ScreenRectangle
 import org.joml.Matrix3x2fc
-import org.joml.Vector2f
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -23,10 +22,8 @@ data class Frame(val guiScale: Float, val windowToGui: Float, val screen: Screen
 }
 
 internal fun Rect.screenRectangle(pose: Matrix3x2fc, pad: Int = 0): ScreenRectangle {
-    val corners = listOf(Vector2f(x, y), Vector2f(x + w, y), Vector2f(x + w, y + h), Vector2f(x, y + h)).map { pose.transformPosition(it) }
-    val x1 = floor(corners.minOf { it.x }).toInt() - pad
-    val y1 = floor(corners.minOf { it.y }).toInt() - pad
-    val x2 = ceil(corners.maxOf { it.x }).toInt() + pad
-    val y2 = ceil(corners.maxOf { it.y }).toInt() + pad
-    return ScreenRectangle(x1, y1, x2 - x1, y2 - y1)
+    val [bx0, by0, bx1, by1] = bounds(pose)
+    val x0 = floor(bx0).toInt() - pad; val y0 = floor(by0).toInt() - pad
+    val x1 = ceil(bx1).toInt() + pad; val y1 = ceil(by1).toInt() + pad
+    return ScreenRectangle(x0, y0, x1 - x0, y1 - y0)
 }

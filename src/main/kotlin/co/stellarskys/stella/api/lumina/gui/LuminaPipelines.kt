@@ -1,11 +1,12 @@
 package co.stellarskys.stella.api.lumina.gui
 
 import co.stellarskys.stella.Stella
+import com.mojang.blaze3d.GpuFormat
 import com.mojang.blaze3d.PrimitiveTopology
 import com.mojang.blaze3d.pipeline.BlendFunction
 import com.mojang.blaze3d.pipeline.ColorTargetState
 import com.mojang.blaze3d.pipeline.RenderPipeline
-import com.mojang.blaze3d.vertex.DefaultVertexFormat
+import com.mojang.blaze3d.vertex.VertexFormat
 import net.minecraft.client.renderer.BindGroupLayouts
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.resources.Identifier
@@ -23,24 +24,39 @@ object LuminaPipelines {
         .withCull(false)
         .buildSnippet()
 
+    private val SHAPE_FORMAT = VertexFormat.builder(0)
+        .addAttribute("Position", GpuFormat.RGB32_FLOAT)
+        .addAttribute("Color", GpuFormat.RGBA8_UNORM)
+        .withClips().build()
+
+    private val TEX_FORMAT = VertexFormat.builder(0)
+        .addAttribute("Position", GpuFormat.RGB32_FLOAT)
+        .addAttribute("UV0", GpuFormat.RG32_FLOAT)
+        .addAttribute("Color", GpuFormat.RGBA8_UNORM)
+        .withClips().build()
+
     val SHAPE: RenderPipeline = RenderPipelines.register(
         RenderPipeline.builder(LUMINA_SNIPPET)
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
-            .withVertexShader(id("lumina_shape"))
-            .withFragmentShader(id("lumina_shape"))
+            .withVertexBinding(0, SHAPE_FORMAT)
+            .withVertexShader(id("core/lumina_shape"))
+            .withFragmentShader(id("core/lumina_shape"))
             .withLocation(id("lumina/shape"))
             .build()
     )
 
     val TEXTURE: RenderPipeline = RenderPipelines.register(
         RenderPipeline.builder(LUMINA_SNIPPET)
-            .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
+            .withVertexBinding(0, TEX_FORMAT)
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-            .withVertexShader(id("lumina_tex"))
-            .withFragmentShader(id("lumina_tex"))
+            .withVertexShader(id("core/lumina_tex"))
+            .withFragmentShader(id("core/lumina_tex"))
             .withLocation(id("lumina/tex"))
             .build()
     )
 
     private fun id(location: String): Identifier = Identifier.fromNamespaceAndPath(Stella.NAMESPACE, location)
+
+    private fun VertexFormat.Builder.withClips() = this
+        .addAttribute("ClipRect0", GpuFormat.RGBA32_FLOAT).addAttribute("ClipRadii0", GpuFormat.RGBA32_FLOAT)
+        .addAttribute("ClipRect1", GpuFormat.RGBA32_FLOAT).addAttribute("ClipRadii1", GpuFormat.RGBA32_FLOAT)
 }

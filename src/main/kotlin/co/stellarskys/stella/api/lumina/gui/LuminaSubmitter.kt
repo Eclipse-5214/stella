@@ -16,20 +16,20 @@ object LuminaSubmitter {
 
         when (entry) {
             is ShapeEntry -> {
-                LuminaElementState(LuminaPipelines.SHAPE, TextureSetup.noTexture(), scissor, bounds) {
+                LuminaElementState(LuminaPipelines.SHAPE, TextureSetup.noTexture(), scissor, bounds, entry.clips) {
                     ShapeMesh.drawShape(it, entry, frame.guiScale)
                 }.submit(context)
             }
             is ImageEntry -> {
                 val texture = entry.image.textureSetup() ?: return
-                LuminaElementState(LuminaPipelines.TEXTURE, texture, scissor, bounds) {
+                LuminaElementState(LuminaPipelines.TEXTURE, texture, scissor, bounds, entry.clips) {
                     QuadMesh.drawImage(it, entry)
                 }.submit(context)
             }
             is TextEntry -> {
                 for (page in entry.layout.glyphs.keys) {
                     val texture = page.image.textureSetup() ?: continue
-                    LuminaElementState(LuminaPipelines.TEXTURE, texture, scissor, bounds) {
+                    LuminaElementState(LuminaPipelines.TEXTURE, texture, scissor, bounds, entry.clips) {
                         QuadMesh.drawText(it, entry, page, frame.guiScale)
                     }.submit(context)
                 }

@@ -1,9 +1,11 @@
 package co.stellarskys.stella.api.lumina
 
+import co.stellarskys.stella.Stella
 import co.stellarskys.stella.api.lumina.Lumina.inter
 import co.stellarskys.stella.api.lumina.gui.Frame
 import co.stellarskys.stella.api.lumina.gui.LuminaSubmitter
 import co.stellarskys.stella.api.lumina.gui.screenRectangle
+import co.stellarskys.stella.api.lumina.primitives.Clip
 import co.stellarskys.stella.api.lumina.primitives.Entry
 import co.stellarskys.stella.api.lumina.primitives.ImageEntry
 import co.stellarskys.stella.api.lumina.primitives.Rect
@@ -19,11 +21,12 @@ import org.joml.Vector2f
 import kotlin.math.roundToInt
 
 class LuminaCanvas(private val ctx: GuiGraphicsExtractor) {
-    internal val rasterScale get() = pose.transformDirection(Vector2f(1f, 0f)).length() * frame.guiScale
+    private val poseScale get() = pose.transformDirection(Vector2f(1f, 0f)).length()
+    internal val rasterScale get() = poseScale * frame.guiScale
+    private var activeClips: List<Clip> = emptyList()
+    private val clips = ArrayDeque<Clip>()
     private val frame = Frame.capture(ctx)
     private val pose get() = ctx.pose()
-    private var settingMask = false
-    private var masking = false
 
     // transformations
     fun push() { pose.pushMatrix() }
@@ -41,6 +44,7 @@ class LuminaCanvas(private val ctx: GuiGraphicsExtractor) {
         block()
     }
 
+    // Vanilla does not respect a clips rounded corners, but will respect its scissor
     fun vanilla(block: (GuiGraphicsExtractor) -> Unit) = pushPop { block(ctx) }
 
     // scissor stack
@@ -51,21 +55,32 @@ class LuminaCanvas(private val ctx: GuiGraphicsExtractor) {
 
     fun popScissor() { ctx.scissorStack.pop(); pop() }
 
-    // masking
-    fun pushMask(define: () -> Unit) {
-        if (masking || settingMask) error("Already masking!")
-        settingMask = true
-        define()
-        settingMask = false
-        masking = true
+    // clipping
+    fun pushClip(x: Float, y: Float, w: Float, h: Float, radius: Float) = pushClip(x, y, w, h, radius, radius, radius, radius)
+    fun pushClip(x: Float, y: Float, w: Float, h: Float, tl: Float, tr: Float, br: Float, bl: Float) {
+        if (pose.m01() != 0f || pose.m10() != 0f || pose.m00() < 0f || pose.m11() < 0f) {
+            warnOnce("Lumina: clip pushed under a rotated or flipped pose; using its bounding box")
+        }
+
+        val rect = Rect(x, y, w, h)
+        ctx.scissorStack.push(rect.screenRectangle(pose))
+        val [x0, y0, x1, y1] = rect.bounds(pose)
+        val maxRadius = minOf(x1 - x0, y1 - y0) / 2f
+        fun corner(r: Float) = minOf(r * poseScale, maxRadius)
+        clips.add(Clip(x0, y0, x1, y1, corner(tl), corner(tr), corner(br), corner(bl)))
+        activeClips = clips.filter { it.rounded }.takeLast(2)
+        if (clips.count { it.rounded } > 2) warnOnce("Lumina: more than 2 rounded clips nested; outer ones fall back to their scissor")
     }
 
-    fun popMask() {
-        masking = false
+    fun popClip() {
+        ctx.scissorStack.pop()
+        clips.removeLast()
+        activeClips = clips.filter { it.rounded }.takeLast(2)
     }
 
-    fun pushPopMask(define: () -> Unit, block: () -> Unit) {
-        pushMask { define() }; block(); popMask()
+    fun clip(x: Float, y: Float, w: Float, h: Float, radius: Float, block: LuminaCanvas.() -> Unit) = clip(x, y, w, h, radius, radius, radius, radius, block)
+    fun clip(x: Float, y: Float, w: Float, h: Float, tl: Float, tr: Float, br: Float, bl: Float, block: LuminaCanvas.() -> Unit) {
+        pushClip(x, y, w, h, tl, tr, br, bl); try { block() } finally { popClip() }
     }
 
     // shapes
@@ -104,7 +119,7 @@ class LuminaCanvas(private val ctx: GuiGraphicsExtractor) {
     }
 
     private fun addShape(x: Float, y: Float, w: Float, h: Float, tl: Float, tr: Float, br: Float, bl: Float, border: Float, color: Int, grad: Gradient? = null) {
-        submit(ShapeEntry(x, y, w, h, tl, tr, br, bl, border, color, Matrix3x2f(pose), grad))
+        submit(ShapeEntry(x, y, w, h, tl, tr, br, bl, border, color, Matrix3x2f(pose), activeClips, grad))
     }
 
     // textures
@@ -124,7 +139,8 @@ class LuminaCanvas(private val ctx: GuiGraphicsExtractor) {
 
     private fun addImage(image: LuminaImage, x: Float, y: Float, w: Float, h: Float, color: Int = 0xFFFFFFFF.toInt(), radius: Float = 0f, u0: Float = 0f, v0: Float = 0f, u1: Float = 1f, v1: Float = 1f) {
         image.upload()
-        submit(ImageEntry(image, x, y, w, h, u0, v0, u1, v1, radius, color, Matrix3x2f(pose)))
+        if (radius > 0f) clip(x, y, w, h, radius) { submit(ImageEntry(image, x, y, w, h, u0, v0, u1, v1, radius, color, Matrix3x2f(pose), activeClips)) }
+        else submit(ImageEntry(image, x, y, w, h, u0, v0, u1, v1, radius, color, Matrix3x2f(pose), activeClips))
     }
 
     // text
@@ -135,11 +151,13 @@ class LuminaCanvas(private val ctx: GuiGraphicsExtractor) {
         if (px < 1) return
         val layout = font.layout(text, px)
         font.flush()
-        submit(TextEntry(x, y, size, color, layout, scale, Matrix3x2f(pose)))
+        submit(TextEntry(x, y, size, color, layout, scale, Matrix3x2f(pose), activeClips))
     }
 
-    private fun submit(entry: Entry) {
-        if (settingMask) return
-        LuminaSubmitter.submit(ctx, frame, entry)
+    private fun submit(entry: Entry) { LuminaSubmitter.submit(ctx, frame, entry) }
+
+    companion object {
+        private val warned = mutableSetOf<String>()
+        private fun warnOnce(message: String) { if (warned.add(message)) Stella.LOGGER.warn(message) }
     }
 }
