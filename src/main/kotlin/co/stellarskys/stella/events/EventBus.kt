@@ -82,20 +82,20 @@ object EventBus : EventBus() {
             post(GuiEvent.Open(screen))
         }
 
-        LevelRenderEvents.AFTER_SOLID_FEATURES.register { context ->
-            post(RenderEvent.World.AfterEntities(context.poseStack(), context.submitNodeCollector()))
-        }
-
-        LevelRenderEvents.END_MAIN.register { context ->
-           post(RenderEvent.World.Last(context.poseStack(), context.submitNodeCollector()))
-           Stella.DELTA.updateDelta()
+        LevelRenderEvents.COLLECT_SUBMITS.register { context ->
+            post(RenderEvent.World.Extract(context.poseStack(), context.submitNodeCollector()))
         }
 
         LevelRenderEvents.BEFORE_BLOCK_OUTLINE.register { context, outlineRenderState ->
-           !post(RenderEvent.World.BlockOutline(context.poseStack(), context.submitNodeCollector(),outlineRenderState.pos(), outlineRenderState.shape))
+            !post(RenderEvent.World.BlockOutline(context.poseStack(), context.submitNodeCollector(),outlineRenderState.pos(), outlineRenderState.shape))
         }
 
-        HudElementRegistry.attachElementBefore(VanillaHudElements.SLEEP, STELLA_HUDS) { context, _ ->
+        LevelRenderEvents.END_MAIN.register { _ ->
+           post(RenderEvent.World.Last())
+           Stella.DELTA.updateDelta()
+        }
+
+        HudElementRegistry.attachElementBefore(VanillaHudElements.SLEEP, STELLA_HUDS) { context /*? if < 26.4 {*/, _/*?}*/ ->
             if (client.gameRenderer.gameRenderState().guiRenderState.isHudHidden || world == null || player == null) return@attachElementBefore
             post(GuiEvent.RenderHUD(context))
         }

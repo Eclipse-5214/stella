@@ -17,7 +17,7 @@
     "MixinLivingEntity",
     "MixinLocalPlayer",
     "accessors.AccessorBufferBuilder",
-    "accessors.AccessorContainer",
-    "accessors.AccessorMapState"
+    "accessors.AccessorMapState",
+    "accessors.AccessorMouseHandler"
   ]
 }

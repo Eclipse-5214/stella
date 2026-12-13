@@ -13,13 +13,13 @@ import co.stellarskys.stella.features.msc.lockUtils.LockRegistry
 import co.stellarskys.stella.features.msc.lockUtils.isBadMenu
 import co.stellarskys.stella.features.msc.lockUtils.playBlockSound
 import co.stellarskys.stella.features.msc.lockUtils.playLockSound
-import co.stellarskys.stella.mixins.accessors.AccessorContainer
 import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render2D
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.resources.Identifier
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ContainerInput
+import tech.thatgravyboat.skyblockapi.utils.extentions.getHoveredSlot
 import java.awt.Color
 
 @Module
@@ -75,8 +75,8 @@ object SlotLocking: Feature("slotLocking", true) {
         }
 
         lockKb.onPress {
-            val screen = gui.screen() as? AccessorContainer ?: return@onPress
-            val slot = screen.hoveredSlot ?: return@onPress
+            val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@onPress
+            val slot = screen.getHoveredSlot() ?: return@onPress
             if (slot.container !is Inventory) return@onPress
             val index = slot.containerSlot
 
@@ -93,8 +93,8 @@ object SlotLocking: Feature("slotLocking", true) {
         }
 
         protectKb.onPress {
-            val screen = gui.screen() as? AccessorContainer ?: return@onPress
-            val slot = screen.hoveredSlot ?: return@onPress
+            val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@onPress
+            val slot = screen.getHoveredSlot() ?: return@onPress
             if (slot.container !is Inventory) return@onPress
             val item = slot.item
             if (item.isEmpty) return@onPress

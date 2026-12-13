@@ -11,13 +11,13 @@ import co.stellarskys.stella.events.core.GuiEvent
 import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.features.msc.lockUtils.LockRegistry
 import co.stellarskys.stella.features.msc.lockUtils.playLockSound
-import co.stellarskys.stella.mixins.accessors.AccessorContainer
 import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render2D
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.world.entity.player.Inventory
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.inventory.Slot
+import tech.thatgravyboat.skyblockapi.utils.extentions.getHoveredSlot
 import java.awt.Color
 
 @Module
@@ -75,7 +75,7 @@ object SlotBinding: Feature("slotLocking.bind", true) {
         on<GuiEvent.Container.AfterContent> { event ->
             val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@on
             val profile = LockRegistry.getActiveProfile()
-            val hovered = (screen as AccessorContainer).hoveredSlot
+            val hovered = screen.getHoveredSlot()
             val slotPosMap = mutableMapOf<Int, Pair<Int, Int>>()
 
             for (slot in screen.menu.slots) {
@@ -138,8 +138,8 @@ object SlotBinding: Feature("slotLocking.bind", true) {
         bindKb.onPress {
             if (!isEnabled()) return@onPress
             isBinding = true
-            val screen = gui.screen() as? AccessorContainer ?: return@onPress
-            val slot = screen.hoveredSlot ?: return@onPress
+            val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@onPress
+            val slot = screen.getHoveredSlot() ?: return@onPress
             if (slot.container !is Inventory) return@onPress
 
             currentHeldSlot = slot
@@ -153,8 +153,8 @@ object SlotBinding: Feature("slotLocking.bind", true) {
             val sourceSlot = currentHeldSlot ?: return@onRelease
             currentHeldSlot = null
 
-            val screen = gui.screen() as? AccessorContainer ?: return@onRelease
-            val targetSlot = screen.hoveredSlot ?: return@onRelease
+            val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@onRelease
+            val targetSlot = screen.getHoveredSlot() ?: return@onRelease
             if (targetSlot.container !is Inventory) return@onRelease
 
             val srcIdx = sourceSlot.containerSlot

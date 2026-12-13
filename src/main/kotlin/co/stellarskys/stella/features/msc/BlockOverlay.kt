@@ -24,6 +24,7 @@ object BlockOverlay : Feature("overlayEnabled") {
 
             Astrum.queueVoxelOutline(blockShape, blockPos, outlineColor, true, outlineWidth.toFloat())
             if (fill) Astrum.queueVoxelFill(blockShape, blockPos,fillColor, true)
+            Astrum.flush(event.matrices, event.collector)
         }
     }
 }

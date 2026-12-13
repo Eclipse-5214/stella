@@ -14,7 +14,7 @@ import co.stellarskys.stella.api.lumina.primitives.TextEntry
 import co.stellarskys.stella.api.lumina.types.Gradient
 import co.stellarskys.stella.api.lumina.types.GradientType
 import co.stellarskys.stella.api.lumina.types.LuminaFont
-import co.stellarskys.stella.api.lumina.types.LuminaImage
+import co.stellarskys.stella.api.lumina.types.LuminaTexture
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import org.joml.Matrix3x2f
 import org.joml.Vector2f
@@ -123,24 +123,24 @@ class LuminaCanvas(private val ctx: GuiGraphicsExtractor) {
     }
 
     // textures
-    fun image(image: LuminaImage, x: Float, y: Float, w: Float, h: Float, radius: Float = 0f) {
+    fun image(image: LuminaTexture, x: Float, y: Float, w: Float, h: Float, radius: Float = 0f) {
         addImage(image, x, y, w, h, radius = radius)
     }
 
-    fun image(image: LuminaImage, x: Float, y: Float, w: Float, h: Float, color: Int) {
+    fun image(image: LuminaTexture, x: Float, y: Float, w: Float, h: Float, color: Int) {
         addImage(image, x, y, w, h, color)
     }
 
-    fun image(image: LuminaImage, textureWidth: Int, textureHeight: Int, subX: Int, subY: Int, subW: Int, subH: Int, x: Float, y: Float, w: Float, h: Float, radius: Float = 0f) {
+    fun image(image: LuminaTexture, textureWidth: Int, textureHeight: Int, subX: Int, subY: Int, subW: Int, subH: Int, x: Float, y: Float, w: Float, h: Float, radius: Float = 0f) {
         val u0 = subX.toFloat() / textureWidth; val v0 = subY.toFloat() / textureHeight
         val u1 = (subX + subW).toFloat() / textureWidth; val v1 = (subY + subH).toFloat() / textureHeight
         addImage(image, x, y, w, h, 0xFFFFFFFF.toInt(), radius, u0, v0, u1, v1)
     }
 
-    private fun addImage(image: LuminaImage, x: Float, y: Float, w: Float, h: Float, color: Int = 0xFFFFFFFF.toInt(), radius: Float = 0f, u0: Float = 0f, v0: Float = 0f, u1: Float = 1f, v1: Float = 1f) {
+    private fun addImage(image: LuminaTexture, x: Float, y: Float, w: Float, h: Float, color: Int = 0xFFFFFFFF.toInt(), radius: Float = 0f, u0: Float = 0f, v0: Float = 0f, u1: Float = 1f, v1: Float = 1f) {
         image.upload()
-        if (radius > 0f) clip(x, y, w, h, radius) { submit(ImageEntry(image, x, y, w, h, u0, v0, u1, v1, radius, color, Matrix3x2f(pose), activeClips)) }
-        else submit(ImageEntry(image, x, y, w, h, u0, v0, u1, v1, radius, color, Matrix3x2f(pose), activeClips))
+        if (radius > 0f) clip(x, y, w, h, radius) { submit(ImageEntry(image, x, y, w, h, u0, v0, u1, v1, color, Matrix3x2f(pose), activeClips)) }
+        else submit(ImageEntry(image, x, y, w, h, u0, v0, u1, v1, color, Matrix3x2f(pose), activeClips))
     }
 
     // text

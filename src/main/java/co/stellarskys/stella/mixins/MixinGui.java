@@ -9,12 +9,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-
 /*
  * Modified from Devonian code
  * Under GPL 3.0 License
  */
-
 @Mixin(Hud.class)
 public class MixinGui {
     @Inject(method = "extractHearts", at = @At("HEAD"), cancellable = true)

@@ -1,73 +1,88 @@
 package co.stellarskys.stella.api.astrum
 
 import co.stellarskys.stella.Stella
+import com.mojang.blaze3d.vertex.DefaultVertexFormat
 import com.mojang.blaze3d.pipeline.BlendFunction
 import com.mojang.blaze3d.pipeline.ColorTargetState
+import com.mojang.blaze3d.platform.CompareOp
+import com.mojang.blaze3d.pipeline.DepthStencilState
+import com.mojang.blaze3d.PrimitiveTopology
 import com.mojang.blaze3d.pipeline.RenderPipeline
-import net.minecraft.client.renderer.RenderPipelines
+import net.minecraft.client.renderer.BindGroupLayouts
 import net.minecraft.resources.Identifier
 import java.util.*
 
-//? if > 26.2 {
-/*import net.minecraft.client.renderer.oit.OitPipelineSet
-*///?}
+//? if >= 26.4 {
+/*import net.minecraft.client.renderer.pipeline.RenderPipelines
+*///?} else {
+import net.minecraft.client.renderer.RenderPipelines
+//?}
 
 object AstrumPipelines {
     val TRANSLUCENT = ColorTargetState(BlendFunction.TRANSLUCENT)
 
-    val LINES: RenderPipeline = RenderPipelines.register(
-        RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
-            .withLocation(id( "lines"))
-            .withColorTargetState(TRANSLUCENT)
-            .build()
-    )
+    val BASE_SHAPE = RenderPipeline.builder()
+        .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+        .withCull(false)
+        .buildSnippet()
 
-    val LINES_THROUGH_WALLS: RenderPipeline = RenderPipelines.register(
-        RenderPipeline.builder(RenderPipelines.LINES_SNIPPET)
-            .withLocation(id( "lines_through_walls"))
-            .withColorTargetState(TRANSLUCENT)
-            .withDepthStencilState(Optional.empty())
-            .build()
-    )
+    val BASE_SNIPPET = RenderPipeline.builder()
+        .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+        .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+        .withColorTargetState(TRANSLUCENT)
+        .buildSnippet()
 
-    val FILLED: RenderPipeline = RenderPipelines.register(
-        RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
-            .withLocation(id("filled"))
-            .withColorTargetState(TRANSLUCENT)
-            .build()
-    )
+    val LINES_SHAPE = RenderPipeline.builder(BASE_SHAPE)
+        .withBindGroupLayout(BindGroupLayouts.FOG)
+        .withVertexShader(Identifier.withDefaultNamespace("core/rendertype_lines"))
+        .withFragmentShader(Identifier.withDefaultNamespace("core/rendertype_lines"))
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH)
+        .withPrimitiveTopology(PrimitiveTopology.LINES)
+        .buildSnippet()
 
-    val FILLED_THROUGH_WALLS: RenderPipeline = RenderPipelines.register(
-        RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
-            .withLocation(id("filled_through_walls"))
-            .withColorTargetState(TRANSLUCENT)
-            .withDepthStencilState(Optional.empty())
-            .build()
-    )
+    val FILLED_SHAPE = RenderPipeline.builder(BASE_SHAPE)
+        .withVertexShader(Identifier.withDefaultNamespace("core/position_color"))
+        .withFragmentShader(Identifier.withDefaultNamespace("core/position_color"))
+        .withVertexBinding(0, DefaultVertexFormat.POSITION_COLOR)
+        .withPrimitiveTopology(PrimitiveTopology.QUADS)
+        .buildSnippet()
+
+    val LINES_SNIPPET = RenderPipeline.builder(LINES_SHAPE, BASE_SNIPPET)
+        .withDepthStencilState(DepthStencilState.DEFAULT)
+        .buildSnippet()
+
+    val FILLED_SNIPPET = RenderPipeline.builder(FILLED_SHAPE, BASE_SNIPPET)
+        .withDepthStencilState(DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+        .buildSnippet()
+
+    val LINES = pipeline("lines", true, LINES_SNIPPET).register()
+    val FILLED = pipeline("filled", true, FILLED_SNIPPET).register()
+    val LINES_THROUGH_WALLS = pipeline("lines_through_walls", false, LINES_SNIPPET).register()
+    val FILLED_THROUGH_WALLS = pipeline("filled_through_walls", false, FILLED_SNIPPET).register()
+
+    val OIT_LINES = oit("oit/lines", LINES_SHAPE)
+    val OIT_FILLED = oit("oit/filled", FILLED_SHAPE)
+    val OIT_LINES_THROUGH_WALLS = oit("oit/lines_through_walls", LINES_SHAPE, false)
+    val OIT_FILLED_THROUGH_WALLS = oit("oit/filled_through_walls", FILLED_SHAPE, false)
+
+    data class Oit(val depthBounds: RenderPipeline, val transmittance: RenderPipeline, val accumulate: RenderPipeline)
+
+    private fun oit(location: String, snippet: RenderPipeline.Snippet, depthTest: Boolean = true): Oit? {
+        //? if > 26.2 {
+        /*val depthBounds = pipeline("$location/depth_bounds", depthTest, snippet, RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET).register()
+        val transmittance = pipeline("$location/transmittance", depthTest, snippet, RenderPipelines.OIT_TRANSMITTANCE_SNIPPET).register()
+        val accumulate = pipeline("$location/accumulate", depthTest, snippet, RenderPipelines.OIT_ACCUMULATE_SNIPPET).register()
+        return Oit(depthBounds, transmittance, accumulate)
+        *///?} else {
+        return null
+        //?}
+    }
+
+    private fun pipeline(location: String, depthTest: Boolean, vararg snippet: RenderPipeline.Snippet): RenderPipeline = RenderPipeline.builder(*snippet).apply {
+        withLocation(id(location))
+        if (!depthTest) withDepthStencilState(Optional.empty())
+    }.build()
 
     private fun id(path: String) = Identifier.fromNamespaceAndPath(Stella.NAMESPACE, path)
-
-    //? if > 26.2 {
-    /*val OIT_LINES: OitPipelineSet = RenderPipelines.register(
-        OitPipelineSet.builder("stella_lines", RenderPipeline.builder(RenderPipelines.OIT_LINES_SNIPPET))
-            .build()
-    )
-
-    val OIT_LINES_THROUGH_WALLS: OitPipelineSet = RenderPipelines.register(
-        OitPipelineSet.builder("stella_lines_through_walls", RenderPipeline.builder(RenderPipelines.OIT_LINES_SNIPPET))
-            .withoutDepthTest()
-            .build()
-    )
-
-    val OIT_FILLED: OitPipelineSet = RenderPipelines.register(
-        OitPipelineSet.builder("stella_filled", RenderPipeline.builder(RenderPipelines.OIT_DEBUG_FILLED_SNIPPET))
-            .build()
-    )
-
-    val OIT_FILLED_THROUGH_WALLS: OitPipelineSet = RenderPipelines.register(
-        OitPipelineSet.builder("stella_filled_through_walls", RenderPipeline.builder(RenderPipelines.OIT_DEBUG_FILLED_SNIPPET))
-            .withoutDepthTest()
-            .build()
-    )
-    *///?}
+    private fun RenderPipeline.register() = /*? if < 26.4 {*/ RenderPipelines.register(this) /*?} else {*//*this*//*?}*/
 }

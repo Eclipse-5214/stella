@@ -12,13 +12,12 @@ import co.stellarskys.stella.api.horizon.lumina.TextHandler
 import co.stellarskys.stella.api.lumina.Lumina
 import co.stellarskys.stella.api.lumina.Lumina.drawLumina
 import co.stellarskys.stella.api.lumina.types.GradientType
-import co.stellarskys.stella.api.lumina.types.LuminaImage
 import co.stellarskys.stella.api.lumina.types.LuminaSvg
+import co.stellarskys.stella.api.lumina.types.LuminaTexture
 import co.stellarskys.stella.api.zenith.*
 import co.stellarskys.stella.hud.HUDEditor
 import co.stellarskys.stella.utils.Utils
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.texture.DynamicTexture
 import tech.thatgravyboat.skyblockapi.platform.texture
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 
@@ -29,7 +28,7 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
     private val elementContainers = mutableMapOf<String, BaseElement>()
     private val elementRefs = mutableMapOf<String, ConfigElement>()
     private var needsVisibilityUpdate = false
-    private val imageCacheMap = HashMap<String, LuminaImage>()
+    private val imageCacheMap = HashMap<String, LuminaTexture>()
     private val revealDelegate = Utils.animate<Float>(0.0375, AnimType.EASE_OUT)
     private var reveal by revealDelegate
     private var opening = true
@@ -273,8 +272,10 @@ internal class ConfigUI(categories: Map<String, ConfigCategory>, config: Config)
     fun drawPlayer(x: Float, y: Float, width: Float, height: Float, radius: Float) {
         val skin = player?.skin?.texture ?: return
         imageCacheMap.getOrPut(skin.path) {
-            val nativeImage = (textureManager.getTexture(skin) as? DynamicTexture)?.pixels ?: return
-            LuminaImage(nativeImage, borrowing = true)
+            LuminaTexture.Borrowed {
+                //~ if < 26.4 'textureView()' -> 'textureView'
+                textureManager.getTexture(skin).textureView
+            }
         }.let { id ->
             lumina.image(id, 64, 64, 8, 8, 8, 8, x, y, width, height, radius)
             lumina.image(id, 64, 64, 40, 8, 8, 8, x, y, width, height, radius)

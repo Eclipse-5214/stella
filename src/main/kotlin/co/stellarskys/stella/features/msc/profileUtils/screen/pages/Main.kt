@@ -10,11 +10,16 @@ import co.stellarskys.stella.features.msc.profileUtils.NetworthUtils.toReadable
 import co.stellarskys.stella.features.msc.profileUtils.SkillUtils
 import co.stellarskys.stella.features.msc.profileUtils.screen.Page
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.gui.screens.inventory.InventoryScreen
 import net.minecraft.network.chat.Component
 import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.repo.apis.SkyBlockItemsRepo
 import tech.thatgravyboat.skyblockapi.platform.pushPop
+
+//? if < 26.4 {
+ import net.minecraft.client.gui.screens.inventory.InventoryScreen
+//?} else {
+/*import net.minecraft.client.gui.screens.social.EntityPortraitWidget
+*///?}
 
 class Main(
     name: String,
@@ -95,22 +100,29 @@ class Main(
 
         context.pushPop {
             context.pose().identity()
+            //? if < 26.4 {
             InventoryScreen.extractEntityInInventoryFollowsMouse(
                 context, x0, y0, x0 + width, y0 + height, 42, 0.0625f,
                 mouse.scaledX.toFloat(), mouse.scaledY.toFloat(), player
             )
+            //?} else {
+            /*EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
+                context, x0, y0, x0 + width, y0 + height,
+                42f, 0.0625f, player
+            )
+            *///?}
         }
     }
 
     private fun drawSkill(context: GuiGraphicsExtractor, x: Int, y: Int, skilltype: SkillUtils.SkillType) {
-        val skill = SkillUtils.getSkill(skilltype, member)
-        val skillComp = Component.literal("§d${skilltype.displayName}§7: §6${skill.level.toInt()}")
-            .onHover("§b${skilltype.displayName}\n§dXP§7: §6" + "%,.3f".format(skill.xp))
+        val (level, progress, cap, xp) = SkillUtils.getSkill(skilltype, member)
+        val skillComp = Component.literal("§d${skilltype.displayName}§7: §6${level.toInt()}")
+            .onHover("§b${skilltype.displayName}\n§dXP§7: §6" + "%,.3f".format(xp))
 
         ren2d.drawHollowRect(context, x, y, 110, 25, 1, Palette.Purple)
         ren2d.renderItem(context, skilltype.icon(), x.toFloat() + 5f, y.toFloat() + 5f, 1f)
         drawComp(context, skillComp, x + 25, y + 5)
         ren2d.drawRect(context, x + 25, y + 15, 80, 5, Palette.Crust)
-        ren2d.drawRect(context, x + 25, y + 15, (80f * skill.progress).toInt(), 5, if (skill.level >= skill.cap.toDouble()) Palette.Sapphire else Palette.Green)
+        ren2d.drawRect(context, x + 25, y + 15, (80f * progress).toInt(), 5, if (level >= cap.toDouble()) Palette.Sapphire else Palette.Green)
     }
 }

@@ -15,6 +15,7 @@ import net.minecraft.world.phys.AABB
 import net.minecraft.world.phys.Vec3
 import net.minecraft.world.phys.shapes.Shapes
 import net.minecraft.world.phys.shapes.VoxelShape
+import org.joml.Quaternionf
 import java.awt.Color
 
 @Module
@@ -28,12 +29,9 @@ object Astrum {
     private val lineQueue = mutableListOf<QueuedLine>()
     private val textQueue = mutableListOf<QueuedText>()
 
-    private lateinit var cam: Camera
-
     init {
-        EventBus.on<RenderEvent.World.Last> { event ->
+        EventBus.on<RenderEvent.World.Extract> { event ->
             if (lineQueue.isEmpty() && textQueue.isEmpty() && outlineVoxelQueue.isEmpty() && filledVoxelQueue.isEmpty()) return@on
-            cam = client.gameRenderer.mainCamera()
             flush(event.matrices, event.collector)
         }
     }
@@ -62,7 +60,9 @@ object Astrum {
     }
 
     fun flush(pose: PoseStack, collector: SubmitNodeCollector) {
+        val cam = client.gameRenderer.mainCamera()
         val pos = cam.position()
+
         pose.pushPose()
         pose.translate(-pos.x, -pos.y, -pos.z)
 
@@ -97,7 +97,7 @@ object Astrum {
         }
 
 
-        if (textQueue.isNotEmpty()) renderTextBatch(textQueue, pose, collector)
+        if (textQueue.isNotEmpty()) renderTextBatch(textQueue, pose, cam.rotation(), collector)
 
         pose.popPose()
 
@@ -132,14 +132,14 @@ object Astrum {
         }
     }
 
-    fun renderTextBatch(batch: List<QueuedText>, pose: PoseStack, collector: SubmitNodeCollector) {
+    fun renderTextBatch(batch: List<QueuedText>, pose: PoseStack, rotation: Quaternionf, collector: SubmitNodeCollector) {
         if (batch.isEmpty()) return
         val font = client.font
 
         batch.forEach { queued ->
             pose.pushPose()
             pose.translate(queued.pos.x, queued.pos.y, queued.pos.z)
-            pose /*? if < 26.3 {*/ .mulPose(cam.rotation()) /*?} else {*/ /*.rotate(cam.rotation()) *//*?}*/
+            pose /*? if < 26.3 {*/ .mulPose(rotation) /*?} else {*/ /*.rotate(rotation) *//*?}*/
             val s = queued.scale * 0.025f
             pose.scale(s, -s, s)
             val textWidth = font.width(queued.text)

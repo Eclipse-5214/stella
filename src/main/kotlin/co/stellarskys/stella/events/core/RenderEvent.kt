@@ -8,15 +8,12 @@ import net.minecraft.world.phys.shapes.VoxelShape
 
 sealed class RenderEvent {
     sealed class World {
-        class Last(
-            val matrices: PoseStack,
-            val collector: SubmitNodeCollector
-        ) : Event()
+        class Last() : Event()
 
-        class AfterEntities(
+        class Extract(
             val matrices: PoseStack,
             val collector: SubmitNodeCollector
-        ) : Event()
+        ): Event()
 
         class BlockOutline(
             val matrices: PoseStack,

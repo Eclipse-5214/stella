@@ -11,11 +11,17 @@ import co.stellarskys.stella.utils.config
 import com.mojang.blaze3d.platform.NativeImage
 import net.fabricmc.loader.api.FabricLoader
 import net.minecraft.client.gui.GuiGraphicsExtractor
-import net.minecraft.client.renderer.texture.DynamicTexture
 import net.minecraft.resources.Identifier
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import java.awt.Color
 import java.nio.file.Files
+
+//? if < 26.4 {
+ import net.minecraft.client.renderer.texture.DynamicTexture
+//?} else {
+/*import net.minecraft.client.renderer.texture.ExternalTextureProvider
+import net.minecraft.client.renderer.texture.TextureResources
+*///?}
 
 @Module
 object Map: Feature("mapEnabled", island = SkyBlockIsland.THE_CATACOMBS) {
@@ -133,9 +139,14 @@ object Map: Feature("mapEnabled", island = SkyBlockIsland.THE_CATACOMBS) {
         try {
             Files.newInputStream(path).use { inputStream ->
                 val nativeImage = NativeImage.read(inputStream)
-                val dynamicTexture = DynamicTexture({ "Stella Dynamic: $fileName" }, nativeImage)
                 val loc = Identifier.fromNamespaceAndPath("stella", "stellanav/${fileName.lowercase().replace(".", "_")}")
+                //? if < 26.4 {
+                val dynamicTexture = DynamicTexture({ "Stella Dynamic: $fileName" }, nativeImage)
                 textureManager.register(loc, dynamicTexture)
+                //?} else {
+                /*val resource = TextureResources.from2dImage({ "Stella Dynamic: $fileName" }, nativeImage)
+                textureManager.registerProvider(loc, ExternalTextureProvider(resource))
+                *///?}
                 TEXTURE_CACHE[fileName] = loc
                 return loc
             }

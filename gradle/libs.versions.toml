@@ -8,11 +8,12 @@ devauth = "1.2.2"
 fabric-loader = "0.20.1"
 fabric-language-kotlin = "1.14.4+kotlin.2.5.0"
 fabric-api-26-2 = "0.161.1+26.2"
-fabric-api-26-3 = "0.168.0+26.3"
+fabric-api-26-3 = "0.169.0+26.3"
+fabric-api-26-4 = "0.169.3+26.4"
 
 jsvg = "2.2.0"
 
-skyblock-api = "4.3.4"
+skyblock-api = "4.3.5"
 
 hypixel-modapi = "1.0.2"
 hypixel-modapi-fabric = "1.0.3+build.1+mc26.1"
@@ -26,6 +27,7 @@ fabric-language-kotlin = { module = "net.fabricmc:fabric-language-kotlin", versi
 devauth = { module = "me.djtheredstoner:DevAuth-fabric", version.ref = "devauth" }
 fabric-api-26-2 = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api-26-2" }
 fabric-api-26-3 = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api-26-3" }
+fabric-api-26-4 = { module = "net.fabricmc.fabric-api:fabric-api", version.ref = "fabric-api-26-4" }
 
 jsvg = { module = "com.github.weisj:jsvg", version.ref = "jsvg" }
 

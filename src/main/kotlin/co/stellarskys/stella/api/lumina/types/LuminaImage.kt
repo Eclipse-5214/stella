@@ -10,7 +10,7 @@ import com.mojang.blaze3d.textures.GpuTexture
 import com.mojang.blaze3d.textures.GpuTextureView
 import net.minecraft.resources.Identifier
 
-open class LuminaImage(val native: NativeImage, val filterMode: FilterMode = FilterMode.NEAREST, val borrowing: Boolean = false) {
+open class LuminaImage(val native: NativeImage, override val filterMode: FilterMode = FilterMode.NEAREST, val borrowing: Boolean = false): LuminaTexture {
     private var uploaded = false
     private var destroyed = false
 
@@ -18,9 +18,9 @@ open class LuminaImage(val native: NativeImage, val filterMode: FilterMode = Fil
     val height = native.height
 
     var texture: GpuTexture? = null
-    var textureView: GpuTextureView? = null
+    override var textureView: GpuTextureView? = null
 
-    fun upload() {
+    override fun upload() {
         if (uploaded) return
         if (destroyed) throw IllegalStateException("Texture is dead, necromancy is not supported :(")
 
@@ -31,12 +31,12 @@ open class LuminaImage(val native: NativeImage, val filterMode: FilterMode = Fil
         textureView = device.createTextureView(tex)
         texture = tex
 
-        device.createCommandEncoder().writeToTexture(tex, native)
+        device.createCommandEncoder().writeToTexture(tex, native.pixelBytes, 0, 0, 0, 0, width, height)
         if(!borrowing) native.close()
         uploaded = true
     }
 
-    fun destroy() {
+    override fun destroy() {
         if (!uploaded) {
             if(!borrowing) native.close()
             destroyed = true

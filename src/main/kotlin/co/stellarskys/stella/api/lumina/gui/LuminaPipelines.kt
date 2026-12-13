@@ -35,27 +35,26 @@ object LuminaPipelines {
         .addAttribute("Color", GpuFormat.RGBA8_UNORM)
         .withClips().build()
 
-    val SHAPE: RenderPipeline = RenderPipelines.register(
-        RenderPipeline.builder(LUMINA_SNIPPET)
-            .withVertexBinding(0, SHAPE_FORMAT)
-            .withVertexShader(id("core/lumina_shape"))
-            .withFragmentShader(id("core/lumina_shape"))
-            .withLocation(id("lumina/shape"))
-            .build()
-    )
+    val SHAPE = RenderPipeline.builder(LUMINA_SNIPPET)
+        .withVertexBinding(0, SHAPE_FORMAT)
+        .withVertexShader(id("core/lumina_shape"))
+        .withFragmentShader(id("core/lumina_shape"))
+        .withLocation(id("lumina/shape"))
+        .build().register()
 
-    val TEXTURE: RenderPipeline = RenderPipelines.register(
-        RenderPipeline.builder(LUMINA_SNIPPET)
-            .withVertexBinding(0, TEX_FORMAT)
-            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-            .withVertexShader(id("core/lumina_tex"))
-            .withFragmentShader(id("core/lumina_tex"))
-            .withLocation(id("lumina/tex"))
-            .build()
-    )
+
+    val TEXTURE = RenderPipeline.builder(LUMINA_SNIPPET)
+        .withVertexBinding(0, TEX_FORMAT)
+        .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+        .withVertexShader(id("core/lumina_tex"))
+        .withFragmentShader(id("core/lumina_tex"))
+        .withLocation(id("lumina/tex"))
+        .build().register()
+
 
     private fun id(location: String): Identifier = Identifier.fromNamespaceAndPath(Stella.NAMESPACE, location)
-
+    
+    private fun RenderPipeline.register() = /*? if < 26.4 {*/ RenderPipelines.register(this) /*?} else {*/ /*GuiPipeline.of { this } *//*?}*/
     private fun VertexFormat.Builder.withClips() = this
         .addAttribute("ClipRect0", GpuFormat.RGBA32_FLOAT).addAttribute("ClipRadii0", GpuFormat.RGBA32_FLOAT)
         .addAttribute("ClipRect1", GpuFormat.RGBA32_FLOAT).addAttribute("ClipRadii1", GpuFormat.RGBA32_FLOAT)

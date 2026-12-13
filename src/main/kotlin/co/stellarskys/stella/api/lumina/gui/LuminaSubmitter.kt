@@ -3,7 +3,7 @@ package co.stellarskys.stella.api.lumina.gui
 import co.stellarskys.stella.api.lumina.mesh.QuadMesh
 import co.stellarskys.stella.api.lumina.mesh.ShapeMesh
 import co.stellarskys.stella.api.lumina.primitives.*
-import co.stellarskys.stella.api.lumina.types.LuminaImage
+import co.stellarskys.stella.api.lumina.types.LuminaTexture
 import com.mojang.blaze3d.systems.RenderSystem
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.navigation.ScreenRectangle
@@ -43,7 +43,7 @@ object LuminaSubmitter {
         return visible?.takeIf { it.width() > 0 && it.height() > 0 }
     }
 
-    private fun LuminaImage.textureSetup(): TextureSetup? {
+    private fun LuminaTexture.textureSetup(): TextureSetup? {
         val view = textureView ?: return null
         return TextureSetup.singleTexture(view, RenderSystem.getSamplerCache().getClampToEdge(filterMode))
     }

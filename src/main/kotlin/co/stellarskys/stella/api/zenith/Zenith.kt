@@ -1,5 +1,6 @@
 package co.stellarskys.stella.api.zenith
 
+import co.stellarskys.stella.mixins.accessors.AccessorMouseHandler
 import com.mojang.blaze3d.platform.InputConstants
 import com.mojang.blaze3d.platform.Window
 import net.minecraft.client.Camera
@@ -24,8 +25,8 @@ object Zenith {
     @JvmStatic val cam: Camera get() = client.gameRenderer.mainCamera()
 
     object Mouse {
-        @JvmStatic val rawX: Double get() = client.mouseHandler.xpos()
-        @JvmStatic val rawY: Double get() = client.mouseHandler.ypos()
+        @JvmStatic val rawX: Double get() = (client.mouseHandler as AccessorMouseHandler).xpos
+        @JvmStatic val rawY: Double get() = (client.mouseHandler as AccessorMouseHandler).ypos
         @JvmStatic val scaledX: Double get() = rawX * Res.scaledWidth / max(1, Res.windowWidth)
         @JvmStatic val scaledY: Double get() = rawY * Res.scaledHeight / max(1, Res.windowHeight)
 
@@ -37,19 +38,9 @@ object Zenith {
         @JvmStatic
         fun isMouseButton(code: Int): Boolean = code in LEFT..(LEFT + 7)
 
-        // Only the three primary buttons expose queryable state; 4-8 always report false.
-        @JvmStatic
-        fun isPressed(code: Int): Boolean = when (code) {
-            LEFT -> client.mouseHandler.isLeftPressed
-            RIGHT -> client.mouseHandler.isRightPressed
-            MIDDLE -> client.mouseHandler.isMiddlePressed
-            else -> false
-        }
-
         const val LEFT = InputConstants.MOUSE_BUTTON_LEFT
         const val RIGHT = InputConstants.MOUSE_BUTTON_RIGHT
         const val MIDDLE = InputConstants.MOUSE_BUTTON_MIDDLE
-
     }
 
     object Keys {
