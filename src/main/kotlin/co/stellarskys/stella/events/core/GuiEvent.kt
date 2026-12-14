@@ -6,7 +6,6 @@ import co.stellarskys.stella.api.events.Event
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
-import net.minecraft.world.inventory.AbstractContainerMenu
 import net.minecraft.world.inventory.ContainerInput
 import net.minecraft.world.inventory.Slot
 
@@ -18,11 +17,6 @@ sealed class GuiEvent {
     class Open(
         val screen: Screen
     ) : Event()
-
-    class Close(
-        val screen: Screen,
-        val handler: AbstractContainerMenu
-    ) : Event(cancelable = true)
 
     class Click(
         val mouseX: Double,
@@ -56,10 +50,5 @@ sealed class GuiEvent {
             val buttonNum: Int,
             val type: ContainerInput
         ) : Event(true)
-    }
-
-    enum class RenderType {
-        Pre,
-        Post;
     }
 }

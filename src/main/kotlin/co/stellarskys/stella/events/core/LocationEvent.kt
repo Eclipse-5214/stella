@@ -37,6 +37,5 @@ sealed class LocationEvent {
     }
 
     class SkyblockJoin : Event()
-
     class SkyblockLeave : Event()
 }

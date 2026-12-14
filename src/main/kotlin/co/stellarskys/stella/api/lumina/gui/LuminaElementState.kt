@@ -9,11 +9,10 @@ import net.minecraft.client.gui.navigation.ScreenRectangle
 import net.minecraft.client.gui.render.TextureSetup
 import net.minecraft.client.renderer.state.gui.GuiElementRenderState
 
-//? if < 26.4 {
- import com.mojang.blaze3d.pipeline.RenderPipeline
-//?} else {
-/*import net.minecraft.client.renderer.RenderPipelines
-*///?}
+//? if < 26.4
+import com.mojang.blaze3d.pipeline.RenderPipeline
+//? else
+//import net.minecraft.client.renderer.RenderPipelines
 
 class LuminaElementState(
     //~ if >= 26.4 'RenderPipeline' -> 'GuiPipeline'

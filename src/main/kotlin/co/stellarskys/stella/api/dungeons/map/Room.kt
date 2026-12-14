@@ -39,8 +39,9 @@ class Room(
         val roomPlayers = players.toList()
 
         EventBus.post(DungeonEvent.Room.StateChange(this, oldValue, newValue, roomPlayers))
+        if (newValue == Checkmark.WHITE) EventBus.post(DungeonEvent.Room.Cleared(this))
+        if (newValue == Checkmark.GREEN) EventBus.post(DungeonEvent.Room.FullCleared(this))
     }
-
 
     var name: String? = null
     var corner: BlockPos? = null

@@ -18,11 +18,10 @@ import java.util.Collection;
 @Mixin(EffectsInInventory.class)
 public class MixinEffectsInInventory {
     @Inject(method = "extractEffects", at = @At("HEAD"), cancellable = true)
-    //? if < 26.4 {
-     private void stella$onDrawEffect(GuiGraphicsExtractor graphics, Collection<MobEffectInstance> activeEffects, int x0, int yStep, int mouseX, int mouseY, int maxWidth, CallbackInfo ci) {
-    //? else {
-    /*private void stella$onDrawEffect(GuiGraphicsExtractor graphics, Collection<MobEffectInstance> activeEffects, int x0, int yStep, int maxWidth, CallbackInfo ci) {
-    *///?}
+    //? if < 26.4
+    private void stella$onDrawEffect(GuiGraphicsExtractor graphics, Collection<MobEffectInstance> activeEffects, int x0, int yStep, int mouseX, int mouseY, int maxWidth, CallbackInfo ci) {
+    //? else
+    //private void stella$onDrawEffect(GuiGraphicsExtractor graphics, Collection<MobEffectInstance> activeEffects, int x0, int yStep, int maxWidth, CallbackInfo ci) {
         if (InventoryButtons.INSTANCE.isEnabled()) ci.cancel();
     }
 }

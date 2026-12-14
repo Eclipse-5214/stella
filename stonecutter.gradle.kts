@@ -26,6 +26,7 @@ stonecutter parameters {
             replace("com.mojang.blaze3d.textures.GpuTexture", "com.mojang.renderpearl.api.textures.GpuTexture")
             replace("com.mojang.blaze3d.platform.CompareOp", "com.mojang.renderpearl.api.pipeline.CompareOp")
             replace("com.mojang.blaze3d.GpuFormat", "com.mojang.renderpearl.api.GpuFormat")
+            replace(".scancode()", ".keycode()")
             replace("#moj_import", "#include")
         }
 

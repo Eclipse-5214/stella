@@ -44,7 +44,7 @@ object AstrumLayers {
     )
 
     private fun layer(name: String, pipeline: RenderPipeline, oit: AstrumPipelines.Oit?, extra: RenderSetup.RenderSetupBuilder.() -> Unit = {}): RenderType {
-        //? if > 26.2
+        //? if >= 26.3
         //if (oit == null) error("Must have OIT pipelines")
 
         //? if >= 26.4 {
@@ -56,10 +56,10 @@ object AstrumLayers {
                 OitStage.ACCUMULATE -> oit.accumulate
             }
         }
-        *///?} else {
+        *///?} else
         val builder = RenderSetup.builder(pipeline)
-            /*?if 26.3 {*/ /*.setOitPipelines(OitPipelineSet(oit.depthBounds, oit.transmittance, oit.accumulate)) *//*?}*/
-        //?}
+            //? if 26.3
+            //.setOitPipelines(OitPipelineSet(oit.depthBounds, oit.transmittance, oit.accumulate))
 
         return RenderType.create(name, builder.apply(extra).createRenderSetup())
     }

@@ -1,14 +1,11 @@
 package co.stellarskys.stella.utils
 
-import co.stellarskys.stella.Stella
 import co.stellarskys.stella.api.horizon.animation.AnimType
 import co.stellarskys.stella.api.horizon.animation.Animation
 import co.stellarskys.stella.api.zenith.client
 import co.stellarskys.stella.api.zenith.player
 import net.minecraft.core.BlockPos
 import net.minecraft.network.chat.Component
-import net.minecraft.network.chat.FontDescription
-import net.minecraft.resources.Identifier
 import net.minecraft.sounds.SoundEvent
 import java.awt.Color
 import kotlin.math.max
@@ -92,15 +89,6 @@ object Utils {
 
         if (sound == null) return
         player?.playSound(sound, volume, pitch)
-    }
-
-    object Fonts {
-        val montserrat_bold = getFont("montserrat")
-
-        fun getFont(font: String): FontDescription {
-            val resource = Identifier.fromNamespaceAndPath(Stella.NAMESPACE, font)
-            return FontDescription.Resource(resource)
-        }
     }
 
     inline fun <reified T : Any> animate(coeff: Double = 0.2, type: AnimType = AnimType.LINEAR, error: Double = 0.001) =

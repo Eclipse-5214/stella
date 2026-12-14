@@ -12,11 +12,10 @@ import net.minecraft.client.renderer.BindGroupLayouts
 import net.minecraft.resources.Identifier
 import java.util.*
 
-//? if >= 26.4 {
-/*import net.minecraft.client.renderer.pipeline.RenderPipelines
-*///?} else {
+//? if >= 26.4
+//import net.minecraft.client.renderer.pipeline.RenderPipelines
+//? else
 import net.minecraft.client.renderer.RenderPipelines
-//?}
 
 object AstrumPipelines {
     val TRANSLUCENT = ColorTargetState(BlendFunction.TRANSLUCENT)
@@ -68,14 +67,13 @@ object AstrumPipelines {
     data class Oit(val depthBounds: RenderPipeline, val transmittance: RenderPipeline, val accumulate: RenderPipeline)
 
     private fun oit(location: String, snippet: RenderPipeline.Snippet, depthTest: Boolean = true): Oit? {
-        //? if > 26.2 {
+        //? if >= 26.3 {
         /*val depthBounds = pipeline("$location/depth_bounds", depthTest, snippet, RenderPipelines.OIT_DEPTH_BOUNDS_SNIPPET).register()
         val transmittance = pipeline("$location/transmittance", depthTest, snippet, RenderPipelines.OIT_TRANSMITTANCE_SNIPPET).register()
         val accumulate = pipeline("$location/accumulate", depthTest, snippet, RenderPipelines.OIT_ACCUMULATE_SNIPPET).register()
         return Oit(depthBounds, transmittance, accumulate)
-        *///?} else {
+        *///?} else
         return null
-        //?}
     }
 
     private fun pipeline(location: String, depthTest: Boolean, vararg snippet: RenderPipeline.Snippet): RenderPipeline = RenderPipeline.builder(*snippet).apply {

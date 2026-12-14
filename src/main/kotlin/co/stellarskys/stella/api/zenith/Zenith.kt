@@ -160,8 +160,9 @@ object Zenith {
         val Int.isCtrlDown get() = (this and InputConstants.MOD_CONTROL) != 0
         val Int.isAltDown get() = (this and InputConstants.MOD_ALT) != 0
 
-        fun isDown(key: Int) = InputConstants.isKeyDown(/*? if < 26.3 {*/client.window,/*?}*/ key)
-        fun name(key: Int) = InputConstants.Type/*? if < 26.3 { */ .KEYSYM /*? } else { *//*.KEYBOARD*//*? } */.getOrCreate(key).displayName.string
+        fun isDown(key: Int) = InputConstants.isKeyDown(/*? if < 26.3 >>*/client.window, key)
+        //~ if >=26.3 'KEYSYM' -> 'KEYBOARD'
+        fun name(key: Int) = InputConstants.Type.KEYSYM.getOrCreate(key).displayName.string
     }
 
     object Res {

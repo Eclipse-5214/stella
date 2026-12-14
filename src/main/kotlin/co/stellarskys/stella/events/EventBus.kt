@@ -95,7 +95,7 @@ object EventBus : EventBus() {
            Stella.DELTA.updateDelta()
         }
 
-        HudElementRegistry.attachElementBefore(VanillaHudElements.SLEEP, STELLA_HUDS) { context /*? if < 26.4 {*/, _/*?}*/ ->
+        HudElementRegistry.attachElementBefore(VanillaHudElements.SLEEP, STELLA_HUDS) { context /*? if < 26.4 >> ' ->'*/, _ ->
             if (client.gameRenderer.gameRenderState().guiRenderState.isHudHidden || world == null || player == null) return@attachElementBefore
             post(GuiEvent.RenderHUD(context))
         }
@@ -132,7 +132,6 @@ object EventBus : EventBus() {
         }
 
         val handle = on<T>(priority, handler = handler, register = false)
-
             EventBusManager.trackConditionalEvent(
                 islands = islands.ifEmpty { null },
                 arias = arias.ifEmpty { null },
@@ -140,7 +139,6 @@ object EventBus : EventBus() {
                 skyblockOnly = skyblockOnly,
                 handle = handle
             )
-
         return handle
     }
 }

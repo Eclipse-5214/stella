@@ -13,9 +13,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-//? if >= 26.4 {
-/*import net.minecraft.client.gui.components.inventory.SlotWidget;
-*///?}
+//? if >= 26.4
+//import net.minecraft.client.gui.components.inventory.SlotWidget;
 
 @Mixin(AbstractContainerScreen.class)
 public class MixinContainer {

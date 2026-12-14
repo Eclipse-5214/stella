@@ -14,70 +14,73 @@ import tech.thatgravyboat.skyblockapi.api.area.dungeon.DungeonKey
 sealed class DungeonEvent {
     class Start(
         val floor: DungeonFloor
-    ) : Event()
+    ): Event()
 
     class End(
         val floor: DungeonFloor
-    ) : Event()
+    ): Event()
 
     class Enter(
         val floor: DungeonFloor
-    ) : Event()
+    ): Event()
 
     sealed class Player {
         class Death(
             val player: DungeonPlayer
-        ) : Event()
+        ): Event()
     }
 
     sealed class Room {
         class Change(
             val old: co.stellarskys.stella.api.dungeons.map.Room,
             val new: co.stellarskys.stella.api.dungeons.map.Room
-        ) : Event()
+        ): Event()
 
         class StateChange(
             val room: co.stellarskys.stella.api.dungeons.map.Room,
             val oldState: Checkmark,
             val newState: Checkmark,
             val roomPlayers: List<DungeonPlayer>
-        ) : Event()
+        ): Event()
 
         class Cleared(
             val room: co.stellarskys.stella.api.dungeons.map.Room
-        )
+        ): Event()
+
+        class FullCleared(
+            val room: co.stellarskys.stella.api.dungeons.map.Room
+        ): Event()
     }
 
     class KeyPickUp(
         val key: DungeonKey
-    ) : Event()
-
+    ): Event()
 
     sealed class Secrets {
         class Item(
             val entityId: Int,
             val entity: Entity
-        ) : Event()
+        ): Event()
 
         class Bat(
             val blockPos: BlockPos,
             val entity: Entity
-        ) : Event()
+        ): Event()
 
         class Chest(
             val blockState: BlockState,
             val blockPos: BlockPos
-        ) : Event()
+        ): Event()
 
         class Essence(
             val blockEntity: BlockEntity,
             val blockPos: BlockPos,
-        ) : Event()
+        ): Event()
 
         class Misc(
             val secretType: Type,
             val blockPos: BlockPos
-        ) : Event()
+        ): Event()
 
         enum class Type {
             RED_SKULL,
@@ -86,11 +89,11 @@ sealed class DungeonEvent {
     }
 
     sealed class Score {
-        class On270 : Event()
-        class On300 : Event()
-        class PrinceDead : Event()
-        class MimicDead : Event()
-        class AllCrypts : Event()
+        class On270: Event()
+        class On300: Event()
+        class PrinceDead: Event()
+        class MimicDead: Event()
+        class AllCrypts: Event()
     }
 
     class PhaseChange(val phase: Phases.F7): Event()

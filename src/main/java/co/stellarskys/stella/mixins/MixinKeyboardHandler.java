@@ -15,9 +15,9 @@ public class MixinKeyboardHandler {
     private void stella$onKey(long handle, int action, net.minecraft.client.input.KeyEvent event, CallbackInfo ci) {
         if (handle == Zenith.getWindowHandle()) {
             if (action == 1) {
-                if (EventBus.INSTANCE.post(new KeyEvent.Press(event.key(), event /*? if < 26.3 {*/ .scancode() /*?} else {*/ /*.keycode() *//*?}*/, event.modifiers()))) ci.cancel();
+                if (EventBus.INSTANCE.post(new KeyEvent.Press(event.key(), event.scancode(), event.modifiers()))) ci.cancel();
             } else if (action == 0) {
-                if (EventBus.INSTANCE.post(new KeyEvent.Release(event.key(), event /*? if < 26.3 {*/ .scancode() /*?} else {*/ /*.keycode() *//*?}*/, event.modifiers()))) ci.cancel();
+                if (EventBus.INSTANCE.post(new KeyEvent.Release(event.key(), event.scancode(), event.modifiers()))) ci.cancel();
             }
         }
     }

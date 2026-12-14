@@ -15,11 +15,10 @@ import net.minecraft.world.item.ItemStack
 import tech.thatgravyboat.skyblockapi.api.repo.apis.SkyBlockItemsRepo
 import tech.thatgravyboat.skyblockapi.platform.pushPop
 
-//? if < 26.4 {
+//? if < 26.4
  import net.minecraft.client.gui.screens.inventory.InventoryScreen
-//?} else {
-/*import net.minecraft.client.gui.screens.social.EntityPortraitWidget
-*///?}
+//? else
+//import net.minecraft.client.gui.screens.social.EntityPortraitWidget
 
 class Main(
     name: String,

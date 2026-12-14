@@ -11,14 +11,13 @@ import co.stellarskys.stella.features.msc.buttonUtils.ButtonLayoutEditor
 import co.stellarskys.stella.features.secrets.utils.routes.RouteRecorder
 import co.stellarskys.stella.features.secrets.utils.routes.RouteRegistry
 import co.stellarskys.stella.hud.HUDEditor
-import net.minecraft.util.Util
 import java.awt.Color
 import java.net.URI
 
-//? if >= 26.3 {
-/*import com.mojang.blaze3d.Blaze3D
-*///? }
+//~ if >=26.3 'net.minecraft.util.Util' -> 'com.mojang.blaze3d.Blaze3D'
+import net.minecraft.util.Util
 
+//~ if >=26.3 'Util.getPlatform().openUri' -> 'Blaze3D.openUri' as _
 val config = Config(Stella.NAMESPACE) {
     category("General") {
         subcategory("Info") {
@@ -40,11 +39,7 @@ val config = Config(Stella.NAMESPACE) {
 
                 onclick {
                     val uri = URI("https://stellarskys.co")
-                    //? if < 26.3 {
-                     Util.getPlatform().openUri(uri)
-                    //?} else {
-                    /*Blaze3D.openUri(uri)
-                    *///?}
+                    Util.getPlatform().openUri(uri)
                 }
             }
 
@@ -55,11 +50,7 @@ val config = Config(Stella.NAMESPACE) {
 
                 onclick {
                     val uri = URI("https://discord.gg/EzEfQyGdAg")
-                    //? if < 26.3 {
-                     Util.getPlatform().openUri(uri)
-                    //?} else {
-                    /*Blaze3D.openUri(uri)
-                    *///?}
+                    Util.getPlatform().openUri(uri)
                 }
             }
 
@@ -70,11 +61,7 @@ val config = Config(Stella.NAMESPACE) {
 
                 onclick {
                     val uri = URI("https://github.com/Eclipse-5214/stella")
-                    //? if < 26.3 {
-                     Util.getPlatform().openUri(uri)
-                    //?} else {
-                    /*Blaze3D.openUri(uri)
-                    *///?}
+                    Util.getPlatform().openUri(uri)
                 }
             }
         }
@@ -1641,15 +1628,5 @@ val config = Config(Stella.NAMESPACE) {
                 shouldShow { settings -> settings["slotLocking.bind"] as Boolean }
             }
         }
-
-        /*
-        subcategory("Custom Nametags") {
-            toggle {
-                configName = "customNametags"
-                name = "Enabled"
-                description = "Enables the soulflow display"
-            }
-        }
-         */
     }
 }

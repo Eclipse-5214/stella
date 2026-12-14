@@ -12,8 +12,8 @@ import org.lwjgl.util.freetype.FreeType
 import java.nio.ByteBuffer
 import kotlin.math.round
 
+//~ if >=26.3 'FT_FT_LOAD' -> 'FT_LOAD' as _
 class LuminaFont(data: ByteArray, val config: FontConfig) {
-    private val loadFlags = /*? if < 26.3 {*/ FreeType.FT_FT_LOAD_TARGET_LIGHT /*?} else {*/ /*FreeType.FT_LOAD_TARGET_LIGHT *//*?}*/
     private val buffer: ByteBuffer = MemoryUtil.memAlloc(data.size).put(data).flip()
     private val glyphIndices = HashMap<Int, Int>()
     private val glyphs = HashMap<Long, CachedGlyph>()
@@ -135,7 +135,7 @@ class LuminaFont(data: ByteArray, val config: FontConfig) {
     private fun rasterize(glyphIndex: Int, px: Int): CachedGlyph {
         synchronized(FreeTypeUtil.LIBRARY_LOCK) {
             setSize(px)
-            FreeType.FT_Load_Glyph(face, glyphIndex, loadFlags).checkError("load glyph")
+            FreeType.FT_Load_Glyph(face, glyphIndex, FreeType.FT_FT_LOAD_TARGET_LIGHT).checkError("load glyph")
             val slot = face.glyph() ?: error("no glyph slot")
             FreeType.FT_Render_Glyph(slot, FreeType.FT_RENDER_MODE_LIGHT).checkError("render glyph")
 
@@ -170,7 +170,7 @@ class LuminaFont(data: ByteArray, val config: FontConfig) {
         return advances.getOrPut(glyphKey(glyphIndex, px)) {
             synchronized(FreeTypeUtil.LIBRARY_LOCK) {
                 setSize(px)
-                FreeType.FT_Load_Glyph(face, glyphIndex, loadFlags).checkError("load glyph")
+                FreeType.FT_Load_Glyph(face, glyphIndex, FreeType.FT_FT_LOAD_TARGET_LIGHT).checkError("load glyph")
                 val slot = face.glyph() ?: error("no glyph slot")
                 slot.advance().x() / 64f
             }
