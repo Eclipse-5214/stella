@@ -267,8 +267,5 @@ class Config(
         }
     }
 
-    inline fun <reified T : Any> property(key: String): Property<T> {
-        if (elementMap[key] == null) error("Unknown config key '$key'")
-        return Property(key, T::class.java)
-    }
+    inline fun <reified T : Any> property(key: String): Property<T> = Property(key, T::class.java)
 }
