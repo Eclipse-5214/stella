@@ -4,7 +4,6 @@ import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.api.dungeons.utils.Phases
 import co.stellarskys.stella.events.core.DungeonEvent
 import co.stellarskys.stella.events.core.GuiEvent
-import co.stellarskys.stella.events.core.LocationEvent
 import co.stellarskys.stella.events.core.TickEvent
 import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.hud.HUDManager
@@ -13,10 +12,10 @@ import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render2D
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.sounds.SoundEvents
-import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
+import tech.thatgravyboat.skyblockapi.api.area.dungeon.DungeonFloor
 
 @Module
-object HealerTT: Feature("healerTT", island = SkyBlockIsland.THE_CATACOMBS) {
+object HealerTT: Feature("healerTT", dungeonFloor = listOf(DungeonFloor.F7, DungeonFloor.M7)) {
     val leapThreshold by config.property<Int>("healerTT.leap")
     val leapMessage by config.property<String>("healerTT.leapMessage")
     val padThreshold by config.property<Int>("healerTT.pad")
@@ -54,7 +53,6 @@ object HealerTT: Feature("healerTT", island = SkyBlockIsland.THE_CATACOMBS) {
         }
 
         on<GuiEvent.RenderHUD>{ if (hud) renderHUD(it.context) }
-        on<LocationEvent.IslandChange> { reset() }
     }
 
     override fun onRegister() { reset() }

@@ -1,5 +1,6 @@
 package co.stellarskys.stella.features
 
+import co.stellarskys.stella.api.config.core.Keybind
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.events.Event
 import co.stellarskys.stella.api.events.EventHandle
@@ -75,6 +76,9 @@ open class Feature(
             isRegistered = false
         }
     }
+
+    fun onPress(bind: Keybind.Handler, block: () -> Unit) = bind.onPress { if (isRegistered) block() }
+    fun onRelease(bind: Keybind.Handler, block: () -> Unit) = bind.onRelease { if (isRegistered) block() }
 
     inline fun <reified T : Event> on(priority: Int = 0, noinline cb: (T) -> Unit) = EventBus.on<T>(register = false, priority = priority, handler = cb).also { events += it }
 }

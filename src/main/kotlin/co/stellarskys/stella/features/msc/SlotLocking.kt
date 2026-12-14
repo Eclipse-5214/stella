@@ -74,7 +74,7 @@ object SlotLocking: Feature("slotLocking", true) {
             playBlockSound()
         }
 
-        lockKb.onPress {
+        onPress(lockKb) {
             val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@onPress
             val slot = screen.getHoveredSlot() ?: return@onPress
             if (slot.container !is Inventory) return@onPress
@@ -92,7 +92,7 @@ object SlotLocking: Feature("slotLocking", true) {
             }
         }
 
-        protectKb.onPress {
+        onPress(protectKb) {
             val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@onPress
             val slot = screen.getHoveredSlot() ?: return@onPress
             if (slot.container !is Inventory) return@onPress

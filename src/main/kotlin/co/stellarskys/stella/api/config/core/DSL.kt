@@ -118,16 +118,17 @@ open class ConfigSubcategory(val subName: String, conf: Config, confName: String
         el.config = this.config
         elements[el.configName] = el
         config?.registerInternalElement(el.configName, el)
+        val type = def.javaClass
 
         return object : ReadWriteProperty<Any?, T> {
             @Suppress("UNCHECKED_CAST")
             override fun getValue(thisRef: Any?, property: KProperty<*>): T {
-                return config?.get(el.configName) as? T ?: def
+                val value = config?.get(el.configName)
+                if (type.isInstance(value)) return type.cast(value)
+                error("Config value for '${el.configName}' expected ${type.simpleName}, got ${value?.javaClass?.simpleName}")
             }
 
-            override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) {
-                el.value = value
-            }
+            override fun setValue(thisRef: Any?, property: KProperty<*>, value: T) { el.value = value }
         }
     }
 }

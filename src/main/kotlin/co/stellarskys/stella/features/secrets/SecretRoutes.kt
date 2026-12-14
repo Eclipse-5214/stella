@@ -105,13 +105,13 @@ object SecretRoutes: Feature("secretRoutes", island = SkyBlockIsland.THE_CATACOM
             levers.forEach { it.render() }
         }
 
-        nextStepBind.onPress {
-            if(!this@SecretRoutes.isEnabled() || RouteRecorder.recording) return@onPress
+        onPress(nextStepBind) {
+            if(RouteRecorder.recording) return@onPress
             nextStep()
         }
 
-        lastStepBind.onPress{
-            if(!this@SecretRoutes.isEnabled() || RouteRecorder.recording) return@onPress
+        onPress(lastStepBind) {
+            if(RouteRecorder.recording) return@onPress
             previousStep()
         }
     }

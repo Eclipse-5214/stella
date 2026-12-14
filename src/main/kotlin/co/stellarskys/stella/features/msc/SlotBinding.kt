@@ -135,8 +135,7 @@ object SlotBinding: Feature("slotLocking.bind", true) {
         }
 
 
-        bindKb.onPress {
-            if (!isEnabled()) return@onPress
+        onPress(bindKb) {
             isBinding = true
             val screen = gui.screen() as? AbstractContainerScreen<*> ?: return@onPress
             val slot = screen.getHoveredSlot() ?: return@onPress
@@ -146,8 +145,8 @@ object SlotBinding: Feature("slotLocking.bind", true) {
             playLockSound(false)
         }
 
-        bindKb.onRelease {
-            if (!isEnabled() || !isBinding) return@onRelease
+        onRelease(bindKb) {
+            if (!isBinding) return@onRelease
             isBinding = false
 
             val sourceSlot = currentHeldSlot ?: return@onRelease

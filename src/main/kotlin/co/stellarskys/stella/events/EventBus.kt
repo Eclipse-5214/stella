@@ -116,13 +116,13 @@ object EventBus : EventBus() {
         noinline handler: (T) -> Unit
     ): EventHandle<T> { // partition scopes into sets
         val islands = mutableSetOf<SkyBlockIsland>()
-        val arias = mutableSetOf<SkyBlockArea>()
+        val areas = mutableSetOf<SkyBlockArea>()
         val floors = mutableSetOf<DungeonFloor>()
 
         scope.forEach {
             when (it) {
                 is SkyBlockIsland -> islands += it
-                is SkyBlockArea -> arias += it
+                is SkyBlockArea -> areas += it
                 is DungeonFloor -> floors += it
                 else -> throw IllegalArgumentException(
                     "Unsupported scope type: ${it::class.simpleName}. "
@@ -134,11 +134,15 @@ object EventBus : EventBus() {
         val handle = on<T>(priority, handler = handler, register = false)
             EventBusManager.trackConditionalEvent(
                 islands = islands.ifEmpty { null },
-                arias = arias.ifEmpty { null },
+                areas = areas.ifEmpty { null },
                 floors = floors.ifEmpty { null },
                 skyblockOnly = skyblockOnly,
                 handle = handle
             )
         return handle
+    }
+
+    override fun onHandleError(event: Event, e: Exception) {
+        Stella.LOGGER.error("Error posting event ${event.javaClass.simpleName}:", e)
     }
 }

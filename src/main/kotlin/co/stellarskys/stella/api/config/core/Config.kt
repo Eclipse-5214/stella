@@ -62,6 +62,7 @@ class Config(
     }
 
     internal fun registerInternalElement(id: String, element: ConfigElement) {
+        check(!loaded) { "Config element '$id' registered after config load" }
         elementMap[id] = element
         if (!valueCache.containsKey(id)) {
             valueCache[id] = element.value
@@ -266,5 +267,8 @@ class Config(
         }
     }
 
-    inline fun <reified T : Any> property(key: String): Property<T> { return Property(key, T::class.java) }
+    inline fun <reified T : Any> property(key: String): Property<T> {
+        if (elementMap[key] == null) error("Unknown config key '$key'")
+        return Property(key, T::class.java)
+    }
 }

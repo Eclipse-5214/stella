@@ -32,7 +32,7 @@ object EventBusManager {
 
     private fun updateRegistrations() {
         val currentIsland = LocationAPI.island
-        val currentAria   = LocationAPI.area
+        val currentArea   = LocationAPI.area
         val currentFloor  = DungeonAPI.dungeonFloor
         val onSkyblock    = LocationAPI.isOnSkyBlock
 
@@ -40,7 +40,7 @@ object EventBusManager {
             val shouldBeRegistered = when {
                 call.skyblockOnly && !onSkyblock -> false
                 call.islands != null && currentIsland !in call.islands -> false
-                call.areas   != null && currentAria   !in call.areas   -> false
+                call.areas   != null && currentArea   !in call.areas   -> false
                 call.floors  != null && currentFloor  !in call.floors  -> false
                 else -> true
             }
@@ -57,13 +57,13 @@ object EventBusManager {
 
     fun trackConditionalEvent(
         islands: Set<SkyBlockIsland>? = null,
-        arias: Set<SkyBlockArea>? = null,
+        areas: Set<SkyBlockArea>? = null,
         floors: Set<DungeonFloor>? = null,
         skyblockOnly: Boolean = false,
         handle: EventHandle<*>
     ) {
         conditionalEventCalls.add(
-            ConditionalEventHandle(islands, arias, floors, skyblockOnly, handle, false)
+            ConditionalEventHandle(islands, areas, floors, skyblockOnly, handle, false)
         )
         updateRegistrations()
     }

@@ -15,10 +15,10 @@ import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.features.dungeons.adg.editor.BossWaypointEditor
 import co.stellarskys.stella.utils.config
 import net.minecraft.world.phys.BlockHitResult
-import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
+import tech.thatgravyboat.skyblockapi.api.area.dungeon.DungeonFloor
 
 @Module
-object BossWaypoints: Feature("bossWP", island = SkyBlockIsland.THE_CATACOMBS) {
+object BossWaypoints: Feature("bossWP", dungeonFloor = listOf(DungeonFloor.F7, DungeonFloor.M7)) {
     val editing by config.property<Boolean>("bossWP.editing")
     val bind by config.property<Keybind.Handler>("bossWP.addWaypoint")
 
@@ -32,10 +32,10 @@ object BossWaypoints: Feature("bossWP", island = SkyBlockIsland.THE_CATACOMBS) {
 
         on<WorldRenderEvent.Extract> {
             if (editing) registry.getAll().forEach { it.render() }
-            else if (Dungeon.inBoss && Dungeon.floorNumber == 7) waypoints.forEach { it.render() }
+            else if (Dungeon.inBoss) waypoints.forEach { it.render() }
         }
 
-        bind.onPress {
+        onPress(bind) {
             if (!editing || !Dungeon.inBoss) return@onPress
             val hitresult = client.hitResult as? BlockHitResult ?: return@onPress
 

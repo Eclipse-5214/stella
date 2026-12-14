@@ -15,10 +15,11 @@ open class EventBus {
     fun <T : Event> post(event: T): Boolean {
         @Suppress("UNCHECKED_CAST")
         val handles = subscribers.enabled[event.javaClass] as? Array<EventHandle<T>> ?: return false
-        for (h in handles) try { h.handler(event) } catch(e: Exception) { e.printStackTrace() }
+        for (h in handles) try { h.handler(event) } catch(e: Exception) { onHandleError(event, e) }
         return event.cancelable && event.cancelled
     }
 
+    open fun onHandleError(event: Event, e: Exception) { e.printStackTrace() }
     @PublishedApi internal fun updateEnabled(eventClass: Class<*>) {
         subscribers.enabled[eventClass] = subscribers.all[eventClass]?.filter { it.registered }?.toTypedArray() ?: return
     }
