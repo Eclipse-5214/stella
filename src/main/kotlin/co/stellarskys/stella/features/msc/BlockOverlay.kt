@@ -3,7 +3,7 @@ package co.stellarskys.stella.features.msc
 import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.api.astrum.Astrum
 import co.stellarskys.stella.api.orbit.Orbit.toVec3
-import co.stellarskys.stella.events.core.RenderEvent
+import co.stellarskys.stella.events.core.WorldRenderEvent
 import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.utils.config
 import java.awt.Color
@@ -16,7 +16,7 @@ object BlockOverlay : Feature("overlayEnabled") {
     val fill by config.property<Boolean>("fillBlockOverlay")
 
     override fun initialize() {
-        on<RenderEvent.World.BlockOutline> { event ->
+        on<WorldRenderEvent.BlockOutline> { event ->
             val blockPos = event.blockPos.toVec3()
             val blockShape = event.voxelShape
             if (blockShape.isEmpty) return@on

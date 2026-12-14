@@ -9,7 +9,7 @@ import co.stellarskys.stella.events.core.ChatEvent
 import co.stellarskys.stella.events.core.DungeonEvent
 import co.stellarskys.stella.events.core.DungeonEvent.Secrets.Type.LEVER
 import co.stellarskys.stella.events.core.DungeonEvent.Secrets.Type.RED_SKULL
-import co.stellarskys.stella.events.core.RenderEvent
+import co.stellarskys.stella.events.core.WorldRenderEvent
 import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.features.secrets.utils.routes.RouteRecorder
 import co.stellarskys.stella.features.secrets.utils.waypoints.SecretData
@@ -47,7 +47,7 @@ object SecretWaypoints: Feature("secretWaypoints", island = SkyBlockIsland.THE_C
             updateSecret( {it.chest}, false) { Utils.calcDistance(pos, it.real) < 25 }
         }
 
-        on<RenderEvent.World.Last> {
+        on<WorldRenderEvent.Extract> {
             if (Dungeon.inBoss) return@on
             if (missingRoute && !RouteRecorder.currentMissing()) return@on
             val room = Dungeon.currentRoom ?: return@on

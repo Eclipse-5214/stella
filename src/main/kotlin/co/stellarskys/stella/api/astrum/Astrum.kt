@@ -3,10 +3,9 @@ package co.stellarskys.stella.api.astrum
 import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.api.zenith.client
 import co.stellarskys.stella.events.EventBus
-import co.stellarskys.stella.events.core.RenderEvent
+import co.stellarskys.stella.events.core.WorldRenderEvent
 import com.mojang.blaze3d.vertex.PoseStack
 import com.mojang.blaze3d.vertex.VertexConsumer
-import net.minecraft.client.Camera
 import net.minecraft.client.gui.Font
 import net.minecraft.client.renderer.SubmitNodeCollector
 import net.minecraft.client.renderer.rendertype.RenderType
@@ -30,7 +29,7 @@ object Astrum {
     private val textQueue = mutableListOf<QueuedText>()
 
     init {
-        EventBus.on<RenderEvent.World.Extract> { event ->
+        EventBus.on<WorldRenderEvent.Extract> { event ->
             if (lineQueue.isEmpty() && textQueue.isEmpty() && outlineVoxelQueue.isEmpty() && filledVoxelQueue.isEmpty()) return@on
             flush(event.matrices, event.collector)
         }

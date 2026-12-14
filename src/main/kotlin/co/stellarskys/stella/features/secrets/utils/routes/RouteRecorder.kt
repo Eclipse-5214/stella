@@ -121,7 +121,7 @@ object RouteRecorder {
             }
         }
 
-        EventBus.on<RenderEvent.World.Last>(SkyBlockIsland.THE_CATACOMBS) {
+        EventBus.on<WorldRenderEvent.Extract>(SkyBlockIsland.THE_CATACOMBS) {
             if (!recording) return@on
             RoutePlayer.renderRecordingRoute(currentStep, lastStep)
         }

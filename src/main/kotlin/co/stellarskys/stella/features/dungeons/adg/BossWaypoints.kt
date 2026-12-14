@@ -10,7 +10,7 @@ import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.api.zenith.client
 import co.stellarskys.stella.api.zenith.gui
 import co.stellarskys.stella.events.core.DungeonEvent
-import co.stellarskys.stella.events.core.RenderEvent
+import co.stellarskys.stella.events.core.WorldRenderEvent
 import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.features.dungeons.adg.editor.BossWaypointEditor
 import co.stellarskys.stella.utils.config
@@ -30,7 +30,7 @@ object BossWaypoints: Feature("bossWP", island = SkyBlockIsland.THE_CATACOMBS) {
         on<DungeonEvent.PhaseChange> { waypoints = registry.get(it.phase, dclass) }
         on<DungeonEvent.Start> { waypoints = registry.get(Phases.F7.P1, dclass) }
 
-        on<RenderEvent.World.Last> {
+        on<WorldRenderEvent.Extract> {
             if (editing) registry.getAll().forEach { it.render() }
             else if (Dungeon.inBoss && Dungeon.floorNumber == 7) waypoints.forEach { it.render() }
         }

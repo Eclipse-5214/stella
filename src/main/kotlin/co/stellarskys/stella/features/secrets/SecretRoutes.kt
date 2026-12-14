@@ -93,7 +93,7 @@ object SecretRoutes: Feature("secretRoutes", island = SkyBlockIsland.THE_CATACOM
             previousStep()
         }
 
-        on<RenderEvent.World.Last> {
+        on<WorldRenderEvent.Extract> {
             if (currentRoom == null || route.isEmpty() || Dungeon.inBoss || currentStep == null) return@on
             if (onlyRenderAfterClear && currentRoom?.checkmark in setOf(Checkmark.NONE, Checkmark.UNEXPLORED, Checkmark.UNDISCOVERED)) return@on
             if (stopRenderAfterGreen && currentRoom?.checkmark == Checkmark.GREEN && currentRoom?.name != "Golden Oasis") return@on

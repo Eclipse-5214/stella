@@ -5,7 +5,7 @@ import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.handlers.Quasar
 import co.stellarskys.stella.api.zenith.player
-import co.stellarskys.stella.events.core.RenderEvent
+import co.stellarskys.stella.events.core.WorldRenderEvent
 import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.utils.Utils
 import co.stellarskys.stella.utils.config
@@ -57,7 +57,7 @@ object TermNumbers : Feature("termNumbers") {
     )
 
     override fun initialize() {
-        on<RenderEvent.World.Last> {
+        on<WorldRenderEvent.Extract> {
             if ((!Dungeon.inBoss || !Dungeon.inDungeon || Dungeon.floorNumber != 7) && !force) return@on
 
             val currentPresetKey = presetKeys.getOrElse(preset) { "f7" }

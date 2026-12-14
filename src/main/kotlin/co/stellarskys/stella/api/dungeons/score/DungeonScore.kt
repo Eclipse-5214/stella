@@ -75,7 +75,7 @@ object DungeonScore {
     val secretsScore by Flare(0.0) { (40 * ((secretsFoundPercent / 100.0) / secretsPercentNeeded)).coerceIn(0.0, 40.0) }
     val exploreScore by Flare(0.0) { ((60 * roomRatio) + secretsScore).coerceIn(0.0, 100.0) }
 
-    val bonusScore by Flare(0) { crypts.coerceAtMost(5) + (if (MimicTrigger.mimicDead) 2 else 0) + (if (MimicTrigger.princeDead) 1 else 0) + (if (hasPaul) 10 else 0) }
+    val bonusScore by Flare(0) { crypts.coerceAtMost(5) + (if (MimicTrigger.mimicDead) 2 else 0) + (if (MimicTrigger.princeDead) 1 else 0) + (if (MimicTrigger.batDead) 1 else 0) + (if (hasPaul) 10 else 0) }
 
     val speedScore by Flare(0) {
         currentFloor?.let { f ->

@@ -17,19 +17,43 @@ import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 object MimicTrigger {
     var mimicDead by Spark(false)
     var princeDead by Spark(false)
+    var batDead by Spark(false)
 
-    val mimicMessages = listOf("mimic dead", "mimic dead!", "mimic killed", "mimic killed!", "\$skytils-dungeon-score-mimic$")
+    val mimicMessages = listOf("mimic dead", "mimic dead!", "mimic killed", "mimic killed!")
+    val princeMessages = listOf("prince dead", "prince dead!", "prince killed", "prince killed!")
+    val batMessages = listOf("bat dead", "bat dead!", "bat killed", "bat killed!")
 
     fun init() {
         EventBus.on<ChatEvent.Channel.Party>(SkyBlockIsland.THE_CATACOMBS) { event ->
-            println("Party message found from ${event.name}: ${event.contents}")
-            if (Dungeon.floorNumber !in 6..7 || Dungeon.floor == null) return@on
-            if (mimicMessages.any { event.contents.lowercase().contains(it) }) mimicDead = true
+            if (Dungeon.floor == null) return@on
+
+            if (princeMessages.any { event.contents.lowercase().contains(it) }) {
+                princeDead = true
+                return@on
+            }
+
+            if (batMessages.any { event.contents.lowercase().contains(it) }) {
+                batDead = true
+                return@on
+            }
+
+            if (Dungeon.floorNumber in 6..7) {
+                if (mimicMessages.any { event.contents.lowercase().contains(it) }) mimicDead = true
+            }
         }
 
         EventBus.on<ChatEvent.Receive>(SkyBlockIsland.THE_CATACOMBS) { event ->
-            if(event.stripped.lowercase() != "a prince falls. +1 bonus score") return@on
-            princeDead = true; EventBus.post(DungeonEvent.Score.PrinceDead())
+            if (event.stripped.lowercase() == "a prince falls. +1 bonus score") {
+                princeDead = true
+                EventBus.post(DungeonEvent.Score.PrinceDead())
+                return@on
+            }
+
+            if (event.stripped.lowercase() == "a bat has been slain. +1 bonus score") {
+                batDead = true
+                EventBus.post(DungeonEvent.Score.BatDead())
+                return@on
+            }
         }
 
         EventBus.on<EntityEvent.Death>(SkyBlockIsland.THE_CATACOMBS) { event ->
@@ -44,5 +68,6 @@ object MimicTrigger {
     fun reset() {
         mimicDead = false
         princeDead = false
+        batDead = false
     }
 }

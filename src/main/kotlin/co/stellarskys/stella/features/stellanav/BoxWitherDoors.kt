@@ -7,7 +7,7 @@ import co.stellarskys.stella.api.dungeons.utils.DoorType
 import co.stellarskys.stella.events.core.ChatEvent
 import co.stellarskys.stella.events.core.DungeonEvent
 import co.stellarskys.stella.events.core.LocationEvent
-import co.stellarskys.stella.events.core.RenderEvent
+import co.stellarskys.stella.events.core.WorldRenderEvent
 import co.stellarskys.stella.features.Feature
 import co.stellarskys.stella.utils.config
 import co.stellarskys.stella.utils.render.Render3D
@@ -34,7 +34,7 @@ object BoxWitherDoors: Feature("boxWitherDoors", island = SkyBlockIsland.THE_CAT
 
         on<DungeonEvent.KeyPickUp> { keyObtained = true }
 
-        on<RenderEvent.World.Last> {
+        on<WorldRenderEvent.Extract> {
             if(bloodOpen) return@on
 
             val color = if (keyObtained) key else noKey

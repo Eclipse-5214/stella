@@ -23,7 +23,7 @@ object MapRenderer {
     private val placeholder = StatLines(
         "§7Secrets: §b?§8-§e?§8-§c?",
         "§7Score: §c0",
-        "§7Deaths: §a0 §8| §7M: §c✘ §8| §7P: §c✘ §8| §7Crypts: §c0"
+        "§7Deaths: §a0 §8| §cM §8| §cP §8| §cB §8| §7Crypts: §c0"
     )
 
     private var stats = placeholder
@@ -98,14 +98,15 @@ object MapRenderer {
         val score = "§7Score: $baseScore${if (DungeonScore.hasPaul) " §b★" else ""}"
 
         val dDeaths = if (DungeonScore.teamDeaths > 0) "§c${DungeonScore.teamDeaths}" else "§a0"
-        val mMimic = if (MimicTrigger.mimicDead) "§a✔" else "§c✘"
-        val mPrince = if (MimicTrigger.princeDead) "§a✔" else "§c✘"
+        val mMimic = if (MimicTrigger.mimicDead) "§aM" else "§cM"
+        val mPrince = if (MimicTrigger.princeDead) "§aP" else "§cP"
+        val mBat = if(MimicTrigger.batDead) "§aB" else "§cB"
         val dCrypts = when {
             DungeonScore.crypts >= 5 -> "§a${DungeonScore.crypts}"
             DungeonScore.crypts > 0  -> "§e${DungeonScore.crypts}"
             else                     -> "§c0"
         }
-        val bottom = "§7Deaths: $dDeaths §8| §7M: $mMimic §8| §7P: $mPrince §8| §7Crypts: $dCrypts"
+        val bottom = "§7Deaths: $dDeaths §8| $mMimic §8| $mPrince §8| $mBat §8| §7Crypts: $dCrypts"
         val secrets = "§7Secrets: §b${DungeonScore.secretsFound}§8-§e${DungeonScore.secretsRemaining}§8-§c${DungeonScore.totalSecrets}"
         stats = StatLines(secrets, score, bottom)
     }
