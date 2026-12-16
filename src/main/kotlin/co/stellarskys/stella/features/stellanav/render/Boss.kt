@@ -2,7 +2,7 @@ package co.stellarskys.stella.features.stellanav.render
 
 import co.stellarskys.stella.Stella
 import co.stellarskys.stella.api.dungeons.Dungeon
-import co.stellarskys.stella.api.dungeons.players.DungeonPlayerManager
+import co.stellarskys.stella.api.dungeons.players.PlayerManager
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.features.stellanav.Map
 import com.google.gson.Gson
@@ -35,19 +35,20 @@ object Boss {
             context.blit(RenderPipelines.GUI_TEXTURED, tex, (-viewX).toInt(), (-viewZ).toInt(), 0f, 0f, w, h, w, h, w, h)
 
             val you = p.name.string
-            for (dp in DungeonPlayerManager.players) {
+            for (dp in PlayerManager.players) {
                 if (dp == null || (!dp.alive && dp.name != you)) continue
                 val entity = dp.entity ?: continue
 
                 val pos = if (Map.smoothMovement) dp.pos.getLerped() else dp.pos.raw
-                val rx = pos?.realX ?: continue
-                val rz = pos.realZ ?: continue
+                if (pos == null) continue
+                val rx = pos.realX
+                val rz = pos.realZ
                 if (!bMap.contains(rx, entity.y, rz)) continue
 
                 val hudX = toHud(rx, bMap.topLeftLocation[0], sizeInWorld, viewX)
                 val hudY = toHud(rz, bMap.topLeftLocation[1], sizeInWorld, viewZ)
 
-                MapRenderer.renderPlayerIcon(context, dp, hudX, hudY, pos.yaw?.toFloat() ?: 0f)
+                MapRenderer.renderPlayerIcon(context, dp, hudX, hudY, pos.yaw.toFloat())
             }
 
             context.disableScissor()

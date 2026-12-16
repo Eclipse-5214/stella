@@ -60,7 +60,7 @@ object DungeonBreakdown: Feature("dungeonBreakdown", island = SkyBlockIsland.THE
 
         return allRooms.joinToString("\n") { info ->
             val room = info.room
-            val name = if (room.name == "Default") room.shape else room.name ?: room.shape
+            val name = if (room.name == "Default") room.shape.displayName else room.name ?: room.shape.displayName
             val stack = if (info.solo) "" else {
                 val others = room.players.filter { it.name != player.name }.map { it.name }
                 if (others.isEmpty()) "." else ", Stacked with ${others.joinToString(", ")}."

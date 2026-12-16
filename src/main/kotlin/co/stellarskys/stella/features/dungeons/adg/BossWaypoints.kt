@@ -3,7 +3,7 @@ package co.stellarskys.stella.features.dungeons.adg
 import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.api.config.core.Keybind
 import co.stellarskys.stella.api.dungeons.Dungeon
-import co.stellarskys.stella.api.dungeons.players.DungeonPlayerManager
+import co.stellarskys.stella.api.dungeons.players.PlayerManager
 import co.stellarskys.stella.api.dungeons.utils.DungeonClass
 import co.stellarskys.stella.api.dungeons.utils.Phases
 import co.stellarskys.stella.api.handlers.Chronos
@@ -22,7 +22,7 @@ object BossWaypoints: Feature("bossWP", dungeonFloor = listOf(DungeonFloor.F7, D
     val editing by config.property<Boolean>("bossWP.editing")
     val bind by config.property<Keybind.Handler>("bossWP.addWaypoint")
 
-    val dclass get() = DungeonPlayerManager.you?.dclass ?: DungeonClass.UNKNOWN
+    val dclass get() = PlayerManager.you?.dclass ?: DungeonClass.UNKNOWN
     val registry get() = WaypointRegistry.waypoints()
     var waypoints: List<WaypointRegistry.Waypoint> = listOf()
 

@@ -10,10 +10,6 @@ import net.minecraft.world.entity.EquipmentSlot
 import net.minecraft.world.entity.monster.zombie.Zombie
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 
-/**
- * Tracks whether the Mimic miniboss has been killed in F6/F7.
- * Updates via chat messages or entity death detection.
- */
 object MimicTrigger {
     var mimicDead by Spark(false)
     var princeDead by Spark(false)

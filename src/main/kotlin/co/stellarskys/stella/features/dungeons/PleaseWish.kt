@@ -1,7 +1,7 @@
 package co.stellarskys.stella.features.dungeons
 
 import co.stellarskys.stella.annotations.Module
-import co.stellarskys.stella.api.dungeons.players.DungeonPlayerManager
+import co.stellarskys.stella.api.dungeons.players.PlayerManager
 import co.stellarskys.stella.api.dungeons.utils.DungeonClass
 import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.events.core.ChatEvent
@@ -23,7 +23,7 @@ object PleaseWish: Feature("pleaseWish", dungeonFloor = listOf(DungeonFloor.F7, 
 
     override fun initialize() {
         on<ChatEvent.Receive> { event ->
-            if (DungeonPlayerManager.you?.dclass != DungeonClass.HEALER) return@on
+            if (PlayerManager.you?.dclass != DungeonClass.HEALER) return@on
             if (event.stripped !in wishMessages) return@on
 
             Chronos.Tick after 10 run {

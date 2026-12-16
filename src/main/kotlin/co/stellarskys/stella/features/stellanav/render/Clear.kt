@@ -2,10 +2,12 @@ package co.stellarskys.stella.features.stellanav.render
 
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.dungeons.map.Room
-import co.stellarskys.stella.api.dungeons.players.DungeonPlayerManager
+import co.stellarskys.stella.api.dungeons.map.tiles.RoomTile
+import co.stellarskys.stella.api.dungeons.players.PlayerManager
 import co.stellarskys.stella.api.dungeons.utils.Checkmark
 import co.stellarskys.stella.api.dungeons.utils.DoorState
 import co.stellarskys.stella.api.dungeons.utils.DoorType
+import co.stellarskys.stella.api.dungeons.utils.RoomShape
 import co.stellarskys.stella.api.dungeons.utils.RoomType
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.features.stellanav.Map
@@ -35,22 +37,18 @@ object Clear {
         val offset = if (floor == 1) 10.6f else 0f
 
         context.pushPop {
+            context.enableScissor(0, 0, MapRenderer.MAP_W, MapRenderer.MAP_H)
             matrix.translate(5f + offset, 5f)
             matrix.scale(scale, scale)
             renderRooms(context)
             renderCheckmarks(context)
             renderLabels(context)
             renderPlayers(context)
+            context.disableScissor()
         }
     }
 
     private fun renderRooms(context: GuiGraphicsExtractor) {
-        /*
-        if(!Map.hiddenRooms) Dungeon.discoveredRooms.values.forEach {
-            Render2D.drawRect(context, it.x * SPACING, it.z * SPACING, ROOM, ROOM, DISCOVERED)
-        }
-         */
-
         Dungeon.uniqueRooms.forEach { room ->
             if (!room.isVisible && !Map.hiddenRooms) return@forEach
             var baseColor = room.type.color ?: return@forEach
@@ -61,35 +59,34 @@ object Clear {
 
         Dungeon.uniqueDoors.forEach { door ->
             if (door.state != DoorState.DISCOVERED && !Map.hiddenRooms) return@forEach
-            val vert = door.rotation == 0
-            val (cx, cz) = door.getComp()
+            val vert = door.tile.isVertical
             val finalColor = (if (door.opened) DoorType.NORMAL else door.type).color.let { if (door.state != DoorState.DISCOVERED) it.darken(Map.tint) else it }
-            Render2D.drawRect(context, (cx / 2 * SPACING) + if (vert) 6 else 18, (cz / 2 * SPACING) + if (vert) 18 else 6, if (vert) 6 else 4, if (vert) 4 else 6, finalColor)
+            Render2D.drawRect(context, (door.tile.gridX / 2 * SPACING) + if (vert) 6 else 18, (door.tile.gridZ / 2 * SPACING) + if (vert) 18 else 6, if (vert) 6 else 4, if (vert) 4 else 6, finalColor)
         }
     }
 
     private fun renderRoom(context: GuiGraphicsExtractor, room: Room, color: Color) {
-        val comps = if (Map.hiddenRooms) room.components else room.visibleComponents
-        for ((x, z) in comps) {
-            val px = x * SPACING
-            val pz = z * SPACING
+        val tiles = if (Map.hiddenRooms) room.tiles else room.visibleTiles
+        for (tile in tiles) {
+            val px = tile.x * SPACING
+            val pz = tile.z * SPACING
             Render2D.drawRect(context, px, pz, ROOM, ROOM, color)
-            if ((x + 1 to z) in comps) Render2D.drawRect(context, px + ROOM, pz, GAP, ROOM, color)
-            if ((x to z + 1) in comps) Render2D.drawRect(context, px, pz + ROOM, ROOM, GAP, color)
+            if (RoomTile.at(tile.x + 1, tile.z) in tiles) Render2D.drawRect(context, px + ROOM, pz, GAP, ROOM, color)
+            if (RoomTile.at(tile.x, tile.z + 1) in tiles) Render2D.drawRect(context, px, pz + ROOM, ROOM, GAP, color)
         }
 
-        if (room.shape == "2x2" && comps.size == 4) {
-            val minX = comps.minOf { it.first }
-            val minZ = comps.minOf { it.second }
+        if (room.shape == RoomShape.TWO_BY_TWO && tiles.size == 4) {
+            val minX = tiles.minOf { it.x }
+            val minZ = tiles.minOf { it.z }
             Render2D.drawRect(context, minX * SPACING + ROOM, minZ * SPACING + ROOM, GAP, GAP, color)
         }
     }
 
     private fun renderRoom(context: GuiGraphicsExtractor, room: Room) {
         val colors = room.predictedTypes.mapNotNull { it.color }
-        val (gx, gz) = room.visibleComponents[0]
-        val px = gx * SPACING
-        val pz = gz * SPACING
+        val tile = room.visibleTiles[0]
+        val px = tile.x * SPACING
+        val pz = tile.z * SPACING
         val border = Map.predBdWidth
 
         Render2D.drawRect(context, px, pz, ROOM, ROOM, DISCOVERED)
@@ -104,14 +101,14 @@ object Clear {
                 Render2D.drawRect(context, px + ROOM - border, pz + border, border, ROOM - border * 2, c)
             }
             2 -> {
-                val (c1, c2) = colors
+                val [c1, c2] = colors
                 Render2D.drawRect(context, px, pz, ROOM - border, border, c1)
                 Render2D.drawRect(context, px, pz + border, border, ROOM - border, c1)
                 Render2D.drawRect(context, px + ROOM - border, pz, border, ROOM, c2)
                 Render2D.drawRect(context, px + border, pz + ROOM - border, ROOM - border, border, c2)
             }
             else -> {
-                val (c1, c2, c3) = colors
+                val [c1, c2, c3] = colors
                 val s = ROOM / 3
                 Render2D.drawRect(context, px + ROOM - border, pz + s, border, 2 * s, c2)
                 Render2D.drawRect(context, px + s, pz + ROOM - border, ROOM - s, border, c2)
@@ -130,7 +127,7 @@ object Clear {
             if (!room.isVisible || room.type == RoomType.ENTRANCE) return@forEach
 
             if (room.roomData?.prince == true && Map.showPrince && (Map.hiddenRooms || room.explored)) {
-                val (x, y) = room.getAnchorPos(Anchor.LAST)
+                val [x, y] = room.getAnchorPos(Anchor.LAST)
                 val dx = x.toFloat() * SPACING + ROOM - 8f
                 val dy = y.toFloat() * SPACING + ROOM - 5f
                 Map.PRINCE_CROWN?.let { drawIcon(context, dx, dy, 0.6f, it, 9, 6, 0f) }
@@ -186,7 +183,7 @@ object Clear {
                 posGroups.getOrPut(pos) { mutableListOf() }.add("$count/${room.secrets}" to 0.75f * Map.secretScale)
             }
 
-            posGroups.forEach { (coords, lines) ->
+            posGroups.forEach { [coords, lines] ->
                 val x = (coords.first * SPACING + HALF).toFloat()
                 val y = (coords.second * SPACING + HALF).toFloat()
                 renderStack(context, lines, x, y, room.checkmark.colorCode)
@@ -197,7 +194,7 @@ object Clear {
     private fun renderStack(context: GuiGraphicsExtractor, lines: List<Pair<String, Float>>, x: Float, y: Float, color: String) {
         val visualHeight = lines.sumOf { (it.second * 9).toDouble() }.toFloat()
         var currentY = -visualHeight / 2f
-        lines.forEach { (text, scale) ->
+        lines.forEach { [text, scale] ->
             val tw = text.width()
             context.pushPop {
                 context.pose().translate(x, y + currentY)
@@ -214,30 +211,26 @@ object Clear {
         if (Dungeon.inBoss) return
         val me = player ?: return
 
-        DungeonPlayerManager.players.forEach { p ->
+        PlayerManager.players.forEach { p ->
             if (p == null || (!p.alive && p.name != me.name.string)) return@forEach
-
             val pos = if (Map.smoothMovement) p.pos.getLerped() else p.pos.raw
-            val ix = pos?.iconX ?: return@forEach
-            val iz = pos.iconZ ?: return@forEach
-            val rot = pos.yaw?.toFloat() ?: 0f
-
-            MapRenderer.renderPlayerIcon(context, p, ix / 125.0 * 128.0, iz / 125.0 * 128.0, rot)
+            if (pos == null) return@forEach
+            MapRenderer.renderPlayerIcon(context, p, pos.iconX / 125.0 * 128.0, pos.iconZ / 125.0 * 128.0, pos.yaw.toFloat())
         }
     }
 
     private fun Room.center(): Pair<Double, Double> {
-        val comps = if (Map.hiddenRooms) components else visibleComponents
-        val xs = comps.map { it.first }
-        val zs = comps.map { it.second }
+        val tiles = if (Map.hiddenRooms) tiles else visibleTiles
+        val xs = tiles.map { it.x }
+        val zs = tiles.map { it.z}
         val minX = xs.min()
         val maxX = xs.max()
         val minZ = zs.min()
         val maxZ = zs.max()
 
         var cz = (minZ + maxZ) / 2.0
-        if (shape == "L") {
-            val top = comps.count { it.second == minZ }
+        if (shape == RoomShape.L) {
+            val top = tiles.count { it.z == minZ }
             cz += if (top == 2) -(maxZ - minZ) / 2.0 else (maxZ - minZ) / 2.0
         }
 
@@ -245,8 +238,8 @@ object Clear {
     }
 
     private fun Room.getAnchorPos(anchor: Anchor): Pair<Double, Double> {
-        val comps = if (Map.hiddenRooms) components else visibleComponents
-        val sorted = comps.sortedWith(compareBy({ it.second }, { it.first })).map { it.toDouble()}
+        val tiles = if (Map.hiddenRooms) tiles else visibleTiles
+        val sorted = tiles.sortedWith(compareBy({ it.z }, { it.x })).map { it.toDouble()}
         val size = sorted.size
 
         return when (anchor) {
@@ -254,7 +247,7 @@ object Clear {
             Anchor.MIDDLE -> if (size > 1) sorted[1] else sorted.first()
             Anchor.LAST -> sorted.last()
             Anchor.CENTER -> {
-                val isIrregular = shape in setOf("L", "1x2")
+                val isIrregular = shape in setOf(RoomShape.L, RoomShape.ONE_BY_TWO)
                 if (isIrregular && Map.prioMiddle) if (size > 1) sorted[1] else sorted.first()
                 else this.center()
             }
@@ -262,7 +255,7 @@ object Clear {
     }
 
     private fun floorScale(floor: Int) = if (floor == 0) 1.5f else if (floor <= 3) 1.2f else 1f
-    private fun Pair<Int, Int>.toDouble() = Pair(first.toDouble(), second.toDouble())
+    private fun RoomTile.toDouble() = x.toDouble() to z.toDouble()
 
     enum class Anchor(val id: Int) {
         FIRST(0), MIDDLE(1), LAST(2), CENTER(3);

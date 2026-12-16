@@ -1,6 +1,7 @@
 package co.stellarskys.stella.api.dungeons.utils
 
 import co.stellarskys.stella.api.dungeons.Dungeon
+import co.stellarskys.stella.api.dungeons.map.tiles.RoomTile
 import co.stellarskys.stella.features.stellanav.Map
 import net.minecraft.resources.Identifier
 import net.minecraft.world.item.ItemStack
@@ -76,6 +77,34 @@ enum class RoomType(
 
         fun fromString(name: String): RoomType {
             return entries.find { it.displayName.equals(name, ignoreCase = true) } ?: UNKNOWN
+        }
+    }
+}
+
+enum class RoomShape(
+    val displayName: String
+) {
+    ONE_BY_ONE("1x1"),
+    ONE_BY_TWO("1x2"),
+    ONE_BY_THREE("1x3"),
+    ONE_BY_FOUR("1x4"),
+    TWO_BY_TWO("2x2"),
+    L("L"),
+    UNKNOWN("Unknown");
+
+    companion object {
+        fun from(tiles: List<RoomTile>): RoomShape {
+            val count = tiles.size
+            val xs = tiles.map { it.x }.toSet()
+            val zs = tiles.map { it.z }.toSet()
+
+            return when (count) {
+                1 -> ONE_BY_ONE
+                2 -> ONE_BY_TWO
+                3 -> if (xs.size == 3 || zs.size == 3) ONE_BY_THREE else L
+                4 -> if (xs.size == 1 || zs.size == 1) ONE_BY_FOUR else TWO_BY_TWO
+                else -> UNKNOWN
+            }
         }
     }
 }

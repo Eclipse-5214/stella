@@ -18,8 +18,6 @@ import java.util.*
 import kotlin.math.PI
 
 object MapRenderer {
-    private const val MAP_W = 138
-    private const val MAP_H = 138
     private val placeholder = StatLines(
         "§7Secrets: §b?§8-§e?§8-§c?",
         "§7Score: §c0",
@@ -27,6 +25,9 @@ object MapRenderer {
     )
 
     private var stats = placeholder
+
+    const val MAP_W = 138
+    const val MAP_H = 138
 
     data class StatLines(
         val secrets: String,

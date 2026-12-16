@@ -7,10 +7,11 @@ import co.stellarskys.stella.events.EventBus
 import co.stellarskys.stella.events.core.ChatEvent
 import co.stellarskys.stella.events.core.DungeonEvent
 import co.stellarskys.stella.events.core.TablistEvent
+import co.stellarskys.stella.events.core.TickEvent
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 
-object DungeonPlayerManager {
+object PlayerManager {
     private const val TAB_PLAYER_OFFSET = 1
     private const val TAB_PLAYER_STRIDE = 4
 
@@ -66,12 +67,14 @@ object DungeonPlayerManager {
                 }
             }
         }
+
+        EventBus.on<TickEvent.Client>(SkyBlockIsland.THE_CATACOMBS) {
+            players.forEach { it?.tick() }
+        }
     }
 
     fun getPlayer(name: String): DungeonPlayer? {
-        return players
-            .asSequence()
-            .filterNotNull()
+        return players.asSequence().filterNotNull()
             .firstOrNull { it.name == name }
     }
 

@@ -39,18 +39,18 @@ object BoxWitherDoors: Feature("boxWitherDoors", island = SkyBlockIsland.THE_CAT
 
             val color = if (keyObtained) key else noKey
 
-            Dungeon.doors.forEach { door ->
-                if (door == null || door.opened) return@forEach
+            Dungeon.uniqueDoors.forEach { door ->
+                if (door.opened) return@forEach
                 if (door.state != DoorState.DISCOVERED) return@forEach
                 if (door.type !in setOf(DoorType.WITHER, DoorType.BLOOD)) return@forEach
 
-                val (x, y, z) = door.getPos()
-
-                Render3D.drawBox(
-                    x.toDouble(), y.toDouble(), z.toDouble(),
-                    3.0, 4.0,
-                    color, false, doorLW.toFloat()
-                )
+                with(door.tile) {
+                    Render3D.drawBox(
+                        worldX.toDouble(), worldY.toDouble(), worldZ.toDouble(),
+                        3.0, 4.0,
+                        color, false, doorLW.toFloat()
+                    )
+                }
             }
         }
 

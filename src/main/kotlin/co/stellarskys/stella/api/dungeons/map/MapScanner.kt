@@ -2,9 +2,9 @@ package co.stellarskys.stella.api.dungeons.map
 
 import co.stellarskys.stella.Stella
 import co.stellarskys.stella.api.dungeons.Dungeon
-import co.stellarskys.stella.api.dungeons.Dungeon.rooms
-import co.stellarskys.stella.api.dungeons.players.DungeonPlayer
-import co.stellarskys.stella.api.dungeons.players.DungeonPlayerManager
+import co.stellarskys.stella.api.dungeons.map.tiles.DoorTile
+import co.stellarskys.stella.api.dungeons.map.tiles.RoomTile
+import co.stellarskys.stella.api.dungeons.players.PlayerManager
 import co.stellarskys.stella.api.dungeons.utils.*
 import co.stellarskys.stella.api.dungeons.utils.MapUtils.mapX
 import co.stellarskys.stella.api.dungeons.utils.MapUtils.mapZ
@@ -12,107 +12,68 @@ import co.stellarskys.stella.api.dungeons.utils.MapUtils.yaw
 import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.mixins.accessors.AccessorMapState
 import co.stellarskys.stella.utils.Utils
-import net.minecraft.world.level.saveddata.maps.MapDecoration
 import net.minecraft.world.level.saveddata.maps.MapDecorationTypes
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData
 import kotlin.time.Duration
 
 object MapScanner {
-    data class RoomClearInfo(
-        val time: Duration,
-        val room: Room,
-        val solo: Boolean
-    )
+    data class RoomClearInfo(val time: Duration, val room: Room, val solo: Boolean)
 
     fun scan(state: MapItemSavedData) {
         val colors = state.colors
+        for (i in 0 until 36) {
+            val tile = RoomTile(i)
+            val idx = pixel(tile.gridX, tile.gridZ) ?: continue
+            val center = colors.getOrNull(idx - 1) ?: continue
+            val rcolor = colors.getOrNull(idx + 5 + 128 * 4) ?: continue
+            if (rcolor == 0.toByte()) continue
+            handleRoom(tile, center, rcolor)
+        }
 
-        var cx = -1
-        for (x in MapUtils.mapCorners.first + MapUtils.mapRoomSize / 2 until 118 step MapUtils.mapGapSize / 2) {
-            var cz = -1
-            cx++
-            for (z in MapUtils.mapCorners.second + MapUtils.mapRoomSize / 2 + 1 until 118 step MapUtils.mapGapSize / 2) {
-                cz++
-                val idx = x + z * 128
-                val center = colors.getOrNull(idx - 1) ?: continue
-                val rcolor = colors.getOrNull(idx + 5 + 128 * 4) ?: continue
-
-                if (cx % 2 == 0 && cz % 2 == 0 && rcolor != 0.toByte()) {
-                    handleRoom(cx, cz, x, z, idx, center, rcolor, colors)
-                } else if ((cx % 2 != 0 || cz % 2 != 0) && center != 0.toByte()) {
-                    handleDoor(cx, cz, x, z, idx, center, colors)
-                }
-            }
+        for (i in 0 until 60) {
+            val tile = DoorTile(i)
+            val idx = pixel(tile.gridX, tile.gridZ) ?: continue
+            val center = colors.getOrNull(idx - 1) ?: continue
+            if (center == 0.toByte()) continue
+            if (isDoorPattern(colors, idx)) handleDoor(tile, center) else handleLink(tile)
         }
     }
 
-    private fun handleRoom(
-        cx: Int, cz: Int, x: Int, z: Int, idx: Int,
-        center: Byte, rcolor: Byte, colors: ByteArray
-    ) {
-        val rmx = cx / 2
-        val rmz = cz / 2
-        val roomIdx = Dungeon.getRoomIdx(rmx to rmz)
-
-        val room = rooms[roomIdx] ?: Room(rmx to rmz).also {
-            rooms[roomIdx] = it
-            Dungeon.uniqueRooms.add(it)
+    fun updatePlayers(state: MapItemSavedData) {
+        val decorations = (state as AccessorMapState).decorations
+        val others = PlayerManager.players.drop(1).filter { it?.alive == true }
+        var next = 0
+        for ([key, deco] in decorations) {
+            val dPlayer = if (deco.type.value() == MapDecorationTypes.FRAME.value()) PlayerManager.players[0]
+            else others.getOrNull(next++)
+            if (dPlayer == null) { Stella.LOGGER.error("[Dungeon Map] Player not found for map decoration $key"); continue }
+            if (dPlayer.inRender) continue
+            val realX = mapToWorld(deco.mapX, MapUtils.mapCorner.first)
+            val realZ = mapToWorld(deco.mapZ, MapUtils.mapCorner.second)
+            dPlayer.moveTo(realX, realZ, deco.yaw)
         }
+    }
 
-        // adjacency check
-        checkRoomAdjacency(room, cx, cz, x, z, colors)
-
-        // type/height
-        if (room.type == RoomType.UNKNOWN && rcolor != 0.toByte()) {
-            room.loadFromMapColor(rcolor)
-        }
-
-        // exploration state
-        if (rcolor == 0.toByte()) {
-            room.explored = false
-            return
-        }
+    private fun handleRoom(tile: RoomTile, center: Byte, rcolor: Byte) {
+        val room = Dungeon.getOrCreateRoom(tile)
+        if (room.type == RoomType.UNKNOWN) room.loadFromMapColor(rcolor)
 
         if (center == 119.toByte() || rcolor == 85.toByte()) {
             room.explored = false
             room.checkmark = Checkmark.UNEXPLORED
-            val comp = rmx to rmz
-            if (comp !in room.visibleComponents) room.visibleComponents.add(comp)
+            room.addSeen(tile)
             if (!room.known1x1) room.known1x1 = Prediction.check1x1(room)
             Prediction.predictRoomType(room)
             return
         }
 
-        // checkmark logic
         updateRoomCheckmark(room, center, rcolor)
-
         room.explored = true
-        room.visibleComponents = room.components
         if (!room.known1x1) room.known1x1 = Prediction.check1x1(room)
     }
 
-    private fun handleDoor(
-        cx: Int, cz: Int, x: Int, z: Int, idx: Int,
-        center: Byte, colors: ByteArray
-    ) {
-        val horiz = listOf(
-            colors.getOrNull(idx - 128 - 4) ?: 0,
-            colors.getOrNull(idx - 128 + 4) ?: 0
-        )
-        val vert = listOf(
-            colors.getOrNull(idx - 128 * 5) ?: 0,
-            colors.getOrNull(idx + 128 * 3) ?: 0
-        )
-
-        val isDoor = horiz.all { it == 0.toByte() } || vert.all { it == 0.toByte() }
-        if (!isDoor) return
-
-        val comp = cx to cz
-        val doorIdx = Dungeon.getDoorIdx(comp)
-        val door = Dungeon.getDoorAtIdx(doorIdx)
-
-        val rx = ScanUtils.cornerStart.first + ScanUtils.halfRoomSize + cx * ScanUtils.halfCombinedSize
-        val rz = ScanUtils.cornerStart.second + ScanUtils.halfRoomSize + cz * ScanUtils.halfCombinedSize
+    private fun handleDoor(tile: DoorTile, center: Byte) {
+        val door = Dungeon.doorAt(tile)
 
         val type = when (center.toInt()) {
             119 -> DoorType.WITHER
@@ -121,8 +82,7 @@ object MapScanner {
         }
 
         if (door == null) {
-            val newDoor = Door(rx to rz, comp).apply {
-                rotation = if (cz % 2 == 1) 0 else 1
+            val newDoor = Door(tile).apply {
                 setType(type)
                 setState(DoorState.DISCOVERED)
             }
@@ -133,45 +93,19 @@ object MapScanner {
         }
     }
 
+    private fun handleLink(tile: DoorTile) {
+        val [aTile, bTile] = tile.rooms
+        val a = Dungeon.roomAt(aTile)
+        val b = Dungeon.roomAt(bTile)
 
-    private fun checkRoomAdjacency(room: Room, cx: Int, cz: Int, x: Int, z: Int, colors: ByteArray) {
-        for ([dx, dz] in ScanUtils.mapDirections) {
-            val doorCx = cx + dx
-            val doorCz = cz + dz
-            if (doorCx % 2 == 0 && doorCz % 2 == 0) continue
-
-            val doorX = x + dx * MapUtils.mapGapSize / 2
-            val doorZ = z + dz * MapUtils.mapGapSize / 2
-            val doorIdx = doorX + doorZ * 128
-            val center = colors.getOrNull(doorIdx)
-
-            val isGap = center == null || center == 0.toByte()
-            val isDoor = if (!isGap) {
-                val horiz = listOf(
-                    colors.getOrNull(doorIdx - 128 - 4) ?: 0,
-                    colors.getOrNull(doorIdx - 128 + 4) ?: 0
-                )
-                val vert = listOf(
-                    colors.getOrNull(doorIdx - 128 * 5) ?: 0,
-                    colors.getOrNull(doorIdx + 128 * 3) ?: 0
-                )
-                horiz.all { it == 0.toByte() } || vert.all { it == 0.toByte() }
-            } else false
-
-            if (isGap || isDoor) continue
-
-            val neighborCx = cx + dx * 2
-            val neighborCz = cz + dz * 2
-            val neighborComp = neighborCx / 2 to neighborCz / 2
-            val neighborIdx = Dungeon.getRoomIdx(neighborComp)
-            if (neighborIdx !in rooms.indices) continue
-
-            val neighborRoom = rooms[neighborIdx]
-            if (neighborRoom == null) {
-                room.addComponent(neighborComp)
-                rooms[neighborIdx] = room
-            } else if (neighborRoom != room && neighborRoom.type != RoomType.ENTRANCE) {
-                Dungeon.mergeRooms(neighborRoom, room)
+        when {
+            a == null && b == null -> return
+            a == b -> return
+            a != null && b == null -> a.claim(bTile)
+            b != null && a == null -> b.claim(aTile)
+            a != null && b != null -> {
+                if(a.type == RoomType.ENTRANCE || b.type == RoomType.ENTRANCE) return
+                a.consume(b)
             }
         }
     }
@@ -200,46 +134,6 @@ object MapScanner {
         check?.let { room.checkmark = it }
     }
 
-    fun updatePlayers(state: MapItemSavedData) {
-        var i = 1
-
-        for ((key, mapDecoration) in (state as AccessorMapState).decorations) {
-            var dplayer: DungeonPlayer? = null
-
-            if (mapDecoration.type.value().equals(MapDecorationTypes.FRAME.value())) {
-                dplayer = DungeonPlayerManager.players.firstOrNull()
-            } else {
-                val players = DungeonPlayerManager.players
-                while (i < players.size && (dplayer == null || !dplayer.alive)) {
-                    dplayer = players[i]
-                    i++
-                }
-            }
-            if (dplayer == null) {
-                dungeonPlayerError(key, "not found", i - 1, DungeonPlayerManager.players, (state as AccessorMapState).decorations)
-                continue
-            } else if (!dplayer.alive) {
-                dungeonPlayerError(key, "not alive", i - 1, DungeonPlayerManager.players, (state as AccessorMapState).decorations)
-                continue
-            } else if (dplayer.uuid == null) {
-                dungeonPlayerError(key, "has null uuid", i - 1, DungeonPlayerManager.players, (state as AccessorMapState).decorations)
-                continue
-            }
-
-            if (dplayer.inRender) continue
-
-            val iconX = Utils.mapRange(mapDecoration.mapX.toDouble() - MapUtils.mapCorners.first.toDouble(), 0.0, MapUtils.mapRoomSize.toDouble() * 6 + 20.0, 0.0, ScanUtils.defaultMapSize.first.toDouble())
-            val iconZ = Utils.mapRange(mapDecoration.mapZ.toDouble() - MapUtils.mapCorners.second.toDouble(), 0.0, MapUtils.mapRoomSize.toDouble() * 6 + 20.0, 0.0, ScanUtils.defaultMapSize.second.toDouble())
-            val realX = Utils.mapRange(iconX, 0.0, 125.0, -200.0, -10.0)
-            val realZ = Utils.mapRange(iconZ, 0.0, 125.0, -200.0, -10.0)
-            val yaw = mapDecoration.yaw + 180f
-
-            dplayer.pos.updatePosition(realX, realZ, yaw, iconX, iconZ)
-            dplayer.currRoom = Dungeon.getRoomAt(realX.toInt(), realZ.toInt())
-            dplayer.currRoom?.players?.add(dplayer)
-        }
-    }
-
     private fun roomCleared(room: Room, check: Checkmark) {
         val players = room.players
         val isGreen = check == Checkmark.GREEN
@@ -257,19 +151,28 @@ object MapScanner {
 
             val checkmark = if (isGreen) Checkmark.GREEN else Checkmark.WHITE
             val clearedMap = player.clearedRooms[checkmark]
-
-            clearedMap?.putIfAbsent(
-                room.name ?: "unknown",
-                RoomClearInfo(
-                    time = room.clearTime.since,
-                    room = room,
-                    solo = solo
-                )
-            )
+            clearedMap?.putIfAbsent(room.name ?: "unknown", RoomClearInfo(room.clearTime.since, room, solo))
         }
     }
 
-    private fun dungeonPlayerError(decorationId: String?, reason: String?, i: Int, dungeonPlayers: Array<DungeonPlayer?>?, mapDecorations: MutableMap<String?, MapDecoration?>?) {
-        Stella.LOGGER.error("[Dungeon Map] Dungeon player for map decoration '{}' {}. Player list index (zero-indexed): {}. Player list: {}. Map decorations: {}", decorationId, reason, i, dungeonPlayers.toString(), mapDecorations)
+    private fun pixel(gridX: Int, gridZ: Int): Int? {
+        val px = MapUtils.mapCorner.first + MapUtils.mapRoomSize / 2 + gridX * (MapUtils.mapGapSize / 2)
+        val pz = MapUtils.mapCorner.second + MapUtils.mapRoomSize / 2 + 1 + gridZ * (MapUtils.mapGapSize / 2)
+        if (px >= 118 || pz >= 118) return null
+        return px + pz * 128
+    }
+
+    private fun isDoorPattern(colors: ByteArray, idx: Int): Boolean {
+        fun empty(i: Int) = (colors.getOrNull(i) ?: 0) == 0.toByte()
+        return (empty(idx - 128 - 4) && empty(idx - 128 + 4)) || (empty(idx - 128 * 5) && empty(idx + 128 * 3))
+    }
+
+    private fun mapToWorld(m: Int, corner: Int): Double {
+        val mapWidth = MapUtils.mapRoomSize * 6 + 20
+        return Utils.mapRange(
+            m.toDouble(),
+            corner.toDouble(), (corner + mapWidth).toDouble(),
+            RoomTile.ORIGIN.toDouble(), RoomTile.END.toDouble()
+        )
     }
 }

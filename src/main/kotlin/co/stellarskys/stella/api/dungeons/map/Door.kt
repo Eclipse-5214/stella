@@ -1,27 +1,25 @@
 package co.stellarskys.stella.api.dungeons.map
 
+import co.stellarskys.stella.api.dungeons.Dungeon
+import co.stellarskys.stella.api.dungeons.map.tiles.DoorTile
 import co.stellarskys.stella.api.dungeons.utils.DoorState
 import co.stellarskys.stella.api.dungeons.utils.DoorType
 import co.stellarskys.stella.api.dungeons.utils.RoomType
-import co.stellarskys.stella.api.dungeons.utils.WorldScanUtils
+import co.stellarskys.stella.api.dungeons.utils.WorldUtils.isLoaded
 import co.stellarskys.stella.api.orbit.Orbit
+import net.minecraft.world.level.block.Blocks
+import net.minecraft.world.level.block.InfestedBlock
 
-class Door(val worldPos: Pair<Int, Int>, val componentPos: Pair<Int, Int>) {
+class Door(val tile: DoorTile) {
     var opened: Boolean = false
-    var fairy: Boolean = false
-    var rotation: Int? = null
     var type: DoorType = DoorType.NORMAL
     var state = DoorState.UNDISCOVERED
 
-    fun getPos(): Triple<Int, Int, Int> {
-        return Triple(worldPos.first, 69, worldPos.second)
+    val fairy get() = tile.rooms.toList().any {
+        Dungeon.roomAt(it)?.let { r -> r.type == RoomType.FAIRY && !r.explored } == true
     }
 
-    init { if (worldPos.first != 0 && worldPos.second != 0) checkType() }
-
-    fun getComp(): Pair<Int, Int> {
-        return componentPos
-    }
+    init { checkType() }
 
     fun setType(type: DoorType): Door {
         this.type = type
@@ -40,44 +38,19 @@ class Door(val worldPos: Pair<Int, Int>, val componentPos: Pair<Int, Int>) {
 
     fun check() {
         if (fairy) return
-
-        val (x, y, z) = getPos()
-        if (!WorldScanUtils.isChunkLoaded(x, y, z)) return
-
-        val id = Orbit.getBlockNumericId(x, y, z)
-        opened = (id == 0)
-    }
-
-    fun getCandidates(): List<Int> {
-        val (cx, cz) = componentPos
-        return (if (cx % 2 == 1) {
-            listOf((cx - 1) / 2 to cz / 2, (cx + 1) / 2 to cz / 2)
-        } else {
-            listOf(cx / 2 to (cz - 1) / 2, cx / 2 to (cz + 1) / 2)
-        })
-            .map { (rx, rz) -> rz * 6 + rx }
-            .filter { it in 0..35 }
-    }
-
-    fun checkFairy() {
-        fairy = getCandidates().any { idx ->
-            val room = co.stellarskys.stella.api.dungeons.Dungeon.getRoomAtIdx(idx)
-            room != null && room.type == RoomType.FAIRY && !room.explored
-        }
+        if (!tile.isLoaded()) return
+        opened = Orbit.getBlockStateAt(tile.worldX, tile.worldY, tile.worldZ)?.isAir ?: false
     }
 
     private fun checkType() {
-        val (x, y, z) = getPos()
-        if (!WorldScanUtils.isChunkLoaded(x, y, z)) return
+        if (!tile.isLoaded()) return
+        val state = Orbit.getBlockStateAt(tile.worldX, tile.worldY, tile.worldZ) ?: return
+        if (state.isAir || state.`is`(Blocks.BARRIER)) return
 
-        val id = Orbit.getBlockNumericId(x, y, z)
-
-        if (id == 0 || id == 166) return
-
-        type = when (id) {
-            97  -> DoorType.ENTRANCE
-            173 -> DoorType.WITHER
-            159 -> DoorType.BLOOD
+        type = when {
+            state.block is InfestedBlock -> DoorType.ENTRANCE
+            state.`is`(Blocks.COAL_BLOCK) -> DoorType.WITHER
+            state.`is`(Blocks.DYED_TERRACOTTA.red)-> DoorType.BLOOD
             else -> DoorType.NORMAL
         }
 

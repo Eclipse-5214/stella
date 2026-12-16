@@ -2,7 +2,7 @@ package co.stellarskys.stella.api.dungeons.utils
 
 import co.stellarskys.stella.api.dungeons.Dungeon
 import co.stellarskys.stella.api.dungeons.map.MapScanner
-import co.stellarskys.stella.api.dungeons.utils.ScanUtils.roomDoorCombinedSize
+import co.stellarskys.stella.api.dungeons.map.tiles.RoomTile
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.api.zenith.world
 import co.stellarskys.stella.events.EventBus
@@ -16,18 +16,24 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData
 import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 
 object MapUtils {
+    private var mapData: MapItemSavedData? = null
+    private var guessMapData: MapItemSavedData? = null
+    private var coordMultiplier = 0.625
+    private var calibrated = false
+
     val MapDecoration.mapX get() = (this.x() + 128) shr 1
     val MapDecoration.mapZ get() = (this.y() + 128) shr 1
     val MapDecoration.yaw get() = this.rot * 22.5f
+    val defaultMapSize = Pair(125, 125)
 
-    var mapCorners = Pair(5, 5)
+    var mapCorner = Pair(5, 5)
+        private set
+
     var mapRoomSize = 16
-    var mapGapSize = 0
-    var coordMultiplier = 0.625
-    var calibrated = false
+        private set
 
-    var mapData: MapItemSavedData? = null
-    var guessMapData: MapItemSavedData? = null
+    var mapGapSize = 0
+        private set
 
     fun init() {
         EventBus.on<PacketEvent.Received>(SkyBlockIsland.THE_CATACOMBS) { event->
@@ -60,17 +66,16 @@ object MapUtils {
         }
     }
 
-    fun getCurrentMapState(): MapItemSavedData? {
+    private fun getCurrentMapState(): MapItemSavedData? {
         val stack = player?.inventory?.getItem(8) ?: return null
         if (stack.item !is MapItem || !stack.hoverName.string.contains("Magical Map")) return null
         return MapItem.getSavedData(stack, world!!)
     }
 
-    fun calibrateDungeonMap(): Boolean {
+    private fun calibrateDungeonMap(): Boolean {
         val mapState = getCurrentMapState() ?: return false
-        val entranceInfo = findEntranceCorner(mapState.colors) ?: return false
+        val [startIndex, size] = findEntranceCorner(mapState.colors) ?: return false
 
-        val (startIndex, size) = entranceInfo
         mapRoomSize = size
         mapGapSize = mapRoomSize + 4 // compute gap size from room width
 
@@ -81,13 +86,13 @@ object MapUtils {
         if (floor in listOf(0, 1)) x += mapGapSize
         if (floor == 0) z += mapGapSize
 
-        mapCorners = x to z
-        coordMultiplier = mapGapSize / roomDoorCombinedSize.toDouble()
+        mapCorner = x to z
+        coordMultiplier = mapGapSize / (RoomTile.ROOM_SIZE + 1).toDouble()
 
         return true
     }
 
-    fun findEntranceCorner(colors: ByteArray): Pair<Int, Int>? {
+    private fun findEntranceCorner(colors: ByteArray): Pair<Int, Int>? {
         for (i in colors.indices) {
             if (colors[i] != 30.toByte()) continue
 
@@ -106,11 +111,11 @@ object MapUtils {
         return null
     }
 
-    fun checkBloodDone(state: MapItemSavedData) {
+    private fun checkBloodDone(state: MapItemSavedData) {
         if (Dungeon.bloodClear) return
 
-        val startX = mapCorners.first + (mapRoomSize / 2)
-        val startY = mapCorners.second + (mapRoomSize / 2) + 1
+        val startX = mapCorner.first + (mapRoomSize / 2)
+        val startY = mapCorner.second + (mapRoomSize / 2) + 1
 
         for (x in startX until 118 step (mapGapSize / 2)) {
             for (y in startY until 118 step (mapGapSize / 2)) {
@@ -128,7 +133,7 @@ object MapUtils {
     }
 
     fun reset() {
-        mapCorners = Pair(5, 5)
+        mapCorner = Pair(5, 5)
         mapRoomSize = 16
         mapGapSize = 0
         coordMultiplier = 0.625

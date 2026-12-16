@@ -4,9 +4,14 @@ import co.stellarskys.stella.annotations.Module
 import co.stellarskys.stella.api.dungeons.map.Door
 import co.stellarskys.stella.api.dungeons.map.Room
 import co.stellarskys.stella.api.dungeons.map.WorldScanner
-import co.stellarskys.stella.api.dungeons.players.DungeonPlayerManager
+import co.stellarskys.stella.api.dungeons.map.tiles.DoorTile
+import co.stellarskys.stella.api.dungeons.map.tiles.RoomTile
+import co.stellarskys.stella.api.dungeons.players.PlayerManager
 import co.stellarskys.stella.api.dungeons.score.DungeonScore
-import co.stellarskys.stella.api.dungeons.utils.*
+import co.stellarskys.stella.api.dungeons.utils.MapUtils
+import co.stellarskys.stella.api.dungeons.utils.Phases
+import co.stellarskys.stella.api.dungeons.utils.RoomRegistry
+import co.stellarskys.stella.api.dungeons.utils.RoomType
 import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.api.zenith.world
 import co.stellarskys.stella.events.EventBus
@@ -26,10 +31,6 @@ import tech.thatgravyboat.skyblockapi.api.location.SkyBlockIsland
 import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 import java.awt.Color
 
-/**
- * Central dungeon state manager.
- * Basically one-stop shop for everything dungeons
- */
 @Module
 object Dungeon {
     private const val RED_SKULL_ID = "fed95410-aba1-39df-9b95-1d4f361eb66e"
@@ -42,10 +43,11 @@ object Dungeon {
     private val ROOM_SECRETS_PATTERN = Regex("""\b([0-9]|10)/([0-9]|10)\s+Secrets\b""")
 
     // Room and door data
-    val rooms = Array<Room?>(36) { null }
-    val doors = Array<Door?>(60) { null }
-    val uniqueRooms = mutableSetOf<Room>()
-    val uniqueDoors = mutableSetOf<Door>()
+
+    private val rooms = Array<Room?>(36) { null }
+    private val doors = Array<Door?>(60) { null }
+    val uniqueRooms get() = rooms.filterNotNull().distinct()
+    val uniqueDoors get() = doors.filterNotNull()
     val puzzles: List<Room> get() = uniqueRooms.filter { it.type == RoomType.PUZZLE }
     val exploredRooms: List<Room> get() = uniqueRooms.filter { it.explored }
 
@@ -54,6 +56,7 @@ object Dungeon {
     var bloodDone = false
     var complete = false
     var currentRoom: Room? = null
+    var lastTile: RoomTile? = null
     var holdingLeaps = false
 
     // Floor info
@@ -64,7 +67,7 @@ object Dungeon {
     var hasStarted: Boolean = false
 
     // Shortcuts
-    val players get() = DungeonPlayerManager.players.filterNotNull()
+    val players get() = PlayerManager.players.filterNotNull()
     val score get() = DungeonScore.score
 
     // Class Colors
@@ -109,7 +112,6 @@ object Dungeon {
         }
 
         EventBus.on<LocationEvent.IslandChange> { reset() }
-        EventBus.on<TickEvent.Client>(SkyBlockIsland.THE_CATACOMBS) { updateHeldItem() }
 
         EventBus.on<ChatEvent.Receive>(SkyBlockIsland.THE_CATACOMBS) { event ->
             val msg = event.stripped
@@ -127,7 +129,7 @@ object Dungeon {
         EventBus.on<ChatEvent.ActionBar>(SkyBlockIsland.THE_CATACOMBS) { event ->
             val room = currentRoom ?: return@on
             event matches ROOM_SECRETS_PATTERN run {
-                val (found, total) = it.destructured
+                val [found, total] = it.destructured
                 val secrets = found.toInt()
                 val max = total.toInt()
                 if (secrets != room.secretsFound) room.secretsFound = secrets
@@ -165,6 +167,23 @@ object Dungeon {
             }
         }
 
+        EventBus.on<TickEvent.Client>(SkyBlockIsland.THE_CATACOMBS) {
+            updateHeldItem()
+            if (inBoss) return@on
+            uniqueRooms.forEach { it.check() }
+            uniqueDoors.forEach { it.check() }
+
+            val player = player ?: return@on
+            val tile = RoomTile.fromWorld(player.blockX, player.blockZ) ?: return@on
+            val prevRoom = roomAt(lastTile)
+            val currRoom = roomAt(tile)
+            currentRoom = currRoom
+            lastTile = tile
+
+            if (prevRoom == null || currRoom == null || prevRoom == currRoom) return@on
+            EventBus.post(DungeonEvent.Room.Change(prevRoom, currRoom))
+        }
+
         EventBus.on<EntityEvent.Death>(SkyBlockIsland.THE_CATACOMBS) { event ->
             val entity = event.entity
             if (entity !is Bat) return@on
@@ -175,7 +194,7 @@ object Dungeon {
 
         RoomRegistry.loadFromRemote()
         WorldScanner.init()
-        DungeonPlayerManager.init()
+        PlayerManager.init()
         DungeonScore.init()
         MapUtils.init()
         Phases.init()
@@ -185,67 +204,27 @@ object Dungeon {
     fun reset() {
         rooms.fill(null)
         doors.fill(null)
-        uniqueRooms.clear()
-        uniqueDoors.clear()
         currentRoom = null
+        lastTile = null
         bloodClear = false
         bloodDone = false
         complete = false
         hasStarted = false
         holdingLeaps = false
         WorldScanner.reset()
-        DungeonPlayerManager.reset()
+        PlayerManager.reset()
         DungeonScore.reset()
         MapUtils.reset()
         Phases.reset()
     }
 
-    /** Updates leap detection based on held item */
-    private fun updateHeldItem() {
-        val item = player?.mainHandItem ?: return
-        holdingLeaps = "leap" in item.hoverName.stripped.lowercase()
-    }
+    fun roomAt(tile: RoomTile?) = tile?.index?.let { rooms[it] }
+    fun doorAt(tile: DoorTile?) = tile?.index?.let { doors[it] }
 
-    // Room accessors
-    fun getRoomIdx(comp: Pair<Int, Int>) = 6 * comp.second + comp.first
-    fun getRoomAtIdx(idx: Int) = rooms.getOrNull(idx)
-    fun getRoomAtComp(comp: Pair<Int, Int>) = getRoomAtIdx(getRoomIdx(comp))
-    fun getRoomAt(x: Int, z: Int) = getRoomAtComp(WorldScanUtils.realCoordToComponent(x, z))
+    fun getOrCreateRoom(tile: RoomTile) = rooms[tile.index] ?: Room(tile).also { rooms[tile.index] = it }
+    fun claimRoom(tile: RoomTile, room: Room) { rooms[tile.index] = room }
+    fun addDoor(door: Door) { doors[door.tile.index] = door}
 
-    // Door accessors
-    fun getDoorIdx(comp: Pair<Int, Int>): Int {
-        val base = ((comp.first - 1) shr 1) + 6 * comp.second
-        return base - (base / 12)
-    }
-
-    fun getDoorAtIdx(idx: Int) = doors.getOrNull(idx)
-    fun getDoorAtComp(comp: Pair<Int, Int>) = getDoorAtIdx(getDoorIdx(comp))
-    fun getDoorAt(x: Int, z: Int) = getDoorAtComp(WorldScanUtils.realCoordToComponent(x, z))
-
-    /** Adds a door to the map and tracks it as unique */
-    fun addDoor(door: Door) {
-        val idx = getDoorIdx(door.getComp())
-        if (idx in doors.indices) {
-            doors[idx] = door
-            uniqueDoors += door
-        }
-    }
-
-    /** Merges two rooms into one unified instance */
-    fun mergeRooms(room1: Room, room2: Room) {
-        uniqueRooms.remove(room2)
-        for (comp in room2.components) {
-            if (!room1.hasComponent(comp.first, comp.second)) {
-                room1.addComponent(comp, update = false)
-            }
-            val idx = getRoomIdx(comp)
-            if (idx in rooms.indices) rooms[idx] = room1
-        }
-        uniqueRooms += room1
-        room1.update()
-    }
-
-    /** Gets a persons cata level from XP */
     fun calculateDungeonLevel(xp: Double): Double {
         if (xp <= 0) return 0.0
         var r = xp
@@ -254,5 +233,10 @@ object Dungeon {
             r -= xpTable[i]
         }
         return 50.0 + (r / 200_000_000.0)
+    }
+
+    private fun updateHeldItem() {
+        val item = player?.mainHandItem ?: return
+        holdingLeaps = "leap" in item.hoverName.stripped.lowercase()
     }
 }

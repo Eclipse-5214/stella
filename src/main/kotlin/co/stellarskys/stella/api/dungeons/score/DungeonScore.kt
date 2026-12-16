@@ -17,9 +17,6 @@ import tech.thatgravyboat.skyblockapi.utils.text.TextProperties.stripped
 import kotlin.math.ceil
 import kotlin.math.floor
 
-/**
- * Tracks and calculates dungeon score metrics dynamically.
- */
 object DungeonScore {
     private val milestones = listOf("⓿", "❶", "❷", "❸", "❹", "❺", "❻", "❼", "❽", "❾")
     private val floorSecrets = mapOf("F1" to 0.3, "F2" to 0.4, "F3" to 0.5, "F4" to 0.6, "F5" to 0.7, "F6" to 0.85)
@@ -111,7 +108,7 @@ object DungeonScore {
 
     private fun parseTablist(msg: String) {
         msg.match(DUNGEON_TIME_PATTERN)?.let {
-            val (h, m, s) = it.destructured
+            val [h, m, s] = it.destructured
             dungeonSeconds = (h.toIntOrNull() ?: 0) * 3600 + (m.toIntOrNull() ?: 0) * 60 + (s.toIntOrNull() ?: 0)
         }
 

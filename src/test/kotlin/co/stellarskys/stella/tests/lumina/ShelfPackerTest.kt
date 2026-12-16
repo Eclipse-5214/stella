@@ -1,4 +1,4 @@
-package co.stellarskys.stella.api.lumina.types
+package co.stellarskys.stella.tests.lumina
 
 import co.stellarskys.stella.api.lumina.types.GlyphAtlas.*
 import kotlin.random.Random

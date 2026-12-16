@@ -1,9 +1,12 @@
 package co.stellarskys.stella.api.dungeons.map
 
+import co.stellarskys.stella.api.dungeons.Dungeon
+import co.stellarskys.stella.api.dungeons.map.tiles.RoomTile
 import co.stellarskys.stella.api.dungeons.players.DungeonPlayer
 import co.stellarskys.stella.api.dungeons.utils.*
-import co.stellarskys.stella.api.dungeons.utils.WorldScanUtils.rotate
-import co.stellarskys.stella.api.dungeons.utils.WorldScanUtils.unrotate
+import co.stellarskys.stella.api.dungeons.utils.WorldUtils.isLoaded
+import co.stellarskys.stella.api.dungeons.utils.WorldUtils.rotate
+import co.stellarskys.stella.api.dungeons.utils.WorldUtils.unrotate
 import co.stellarskys.stella.api.handlers.Chronos
 import co.stellarskys.stella.api.orbit.Orbit
 import co.stellarskys.stella.events.EventBus
@@ -14,20 +17,18 @@ import net.minecraft.world.level.block.Blocks
 import kotlin.properties.Delegates
 
 class Room(
-    initialComponent: Pair<Int, Int>,
+    initialComponent: RoomTile,
     var height: Int? = null
 ) {
-    private val hs = ScanUtils.halfRoomSize
-    private val OFFSETS = arrayOf(Pair(-hs, -hs), Pair(hs, -hs), Pair(hs, hs), Pair(-hs, hs))
+    private val seenTiles = mutableListOf<RoomTile>()
+    private val scanned = HashSet<RoomTile>()
     private var lastUpdatedSize = 0
     private val rot get() = rotation ?: 0
     private val cx get() = corner?.x ?: 0
     private val cz get() = corner?.z ?: 0
 
-    val components = mutableListOf<Pair<Int, Int>>()
-    val realComponents = mutableListOf<Pair<Int, Int>>()
-    var visibleComponents = mutableListOf<Pair<Int, Int>>()
-    val cores = mutableListOf<Int>()
+    val tiles: List<RoomTile> field = mutableListOf<RoomTile>()
+    val visibleTiles: List<RoomTile> get() = if (explored) tiles else seenTiles
     val predictedTypes = mutableListOf<RoomType>()
     var known1x1 = false
 
@@ -47,7 +48,7 @@ class Room(
     var corner: BlockPos? = null
     var rotation: Int? = null
     var type: RoomType = RoomType.UNKNOWN
-    var shape: String = "1x1"
+    var shape: RoomShape = RoomShape.UNKNOWN
     var id: Int = -1
 
     var secrets: Int = 0
@@ -60,54 +61,38 @@ class Room(
     val shouldPredict get() = known1x1 && predictedTypes.isNotEmpty() && checkmark == Checkmark.UNEXPLORED
 
     init {
-        addComponents(listOf(initialComponent))
-    }
-
-    fun addComponent(comp: Pair<Int, Int>, update: Boolean = true): Room {
-        if (comp !in components) { components.add(comp); if (update) update() }
-        return this
-    }
-
-    fun addComponents(comps: List<Pair<Int, Int>>) = apply {
-        if (comps.filter { it !in components }.also { components.addAll(it) }.isNotEmpty()) update()
-    }
-
-    fun hasComponent(x: Int, z: Int): Boolean = (x to z) in components
-    fun hasVisibleComponent(x: Int, z: Int): Boolean = (x to z) in visibleComponents
-
-    fun update() {
-        if (components.size == lastUpdatedSize) return
-        components.sortWith(compareBy({ it.first }, { it.second }))
-        realComponents.clear()
-        components.mapTo(realComponents) { WorldScanUtils.componentToRealCoords(it.first, it.second) }
-
-        scan()
-        shape = WorldScanUtils.getRoomShape(components)
-        corner = null; rotation = null
-        lastUpdatedSize = components.size
+        tiles += initialComponent
+        update()
     }
 
     fun scan() = apply {
-        realComponents.forEach { [x, z] ->
-            if (height == null) height = WorldScanUtils.getHighestY(x, z)
-            val core = WorldScanUtils.getCore(x, z)
-            if (cores.add(core) && roomData == null) {
-                RoomRegistry.getByCore(core)?.let { loadFromData(it) }
+        if (roomData != null) return@apply
+        for (tile in tiles) {
+            val x = tile.worldX
+            val z = tile.worldZ
+            if (!tile.isLoaded() || !scanned.add(tile)) continue
+            if (height == null) height = WorldUtils.getHighestY(x, z)
+            RoomRegistry.getByCore(WorldUtils.getCore(x, z))?.let {
+                loadFromData(it)
+                return@apply
             }
         }
     }
 
-    fun loadFromData(data: RoomMetadata) {
-        roomData = data
-        name = data.name
-        id = data.roomID
-        type = RoomType.fromString(data.type)
-        secrets = data.secrets; crypts = data.crypts
-        if (type == RoomType.ENTRANCE) {
-            explored = true
-            checkmark = Checkmark.NONE
-            visibleComponents = components
-        }
+    fun addSeen(tile: RoomTile) {
+        if (tile in seenTiles) return
+        seenTiles.add(tile)
+    }
+
+    fun claim(tile: RoomTile, update: Boolean = true) {
+        if (tile !in tiles) tiles += tile
+        Dungeon.claimRoom(tile, this)
+        if(update) update()
+    }
+
+    fun consume(other: Room) {
+        for (tile in other.tiles) claim(tile, false)
+        update()
     }
 
     fun loadFromMapColor(color: Byte): Room {
@@ -120,38 +105,70 @@ class Room(
         return this
     }
 
-    fun findRotation() = apply {
-        val h = height ?: return@apply
-        if (rotation != null || (shape == "1x4" && components.size < 4)) return@apply
+    fun check() {
+        if (rotation != null) return
+        findRotation()
+    }
+
+    fun getRoomCoord(pos: BlockPos) = pos.subtract(Vec3i(cx, 0,cz)).rotate(rot)
+    fun getRealCoord(local: BlockPos) = local.unrotate(rot).offset(Vec3i(cx, 0, cz))
+
+    private fun update() {
+        if (tiles.size == lastUpdatedSize) return
+        tiles.sortWith(compareBy({ it.x }, { it.z }))
+
+        scan()
+        shape = RoomShape.from(tiles)
+        corner = null
+        rotation = null
+    }
+
+    private fun loadFromData(data: RoomMetadata) {
+        roomData = data
+        name = data.name
+        id = data.roomID
+        type = RoomType.fromString(data.type)
+        secrets = data.secrets; crypts = data.crypts
+        if (type == RoomType.ENTRANCE) {
+            explored = true
+            checkmark = Checkmark.NONE
+        }
+    }
+
+    private fun findRotation() {
+        val h = height ?: return
+        if (rotation != null || (shape == RoomShape.ONE_BY_FOUR && tiles.size < 4)) return
 
         if (type == RoomType.FAIRY) {
             rotation = 0
-            val [x, z] = realComponents.first()
-            corner = BlockPos(x - hs, h, z - hs)
-            return@apply
+            val tile = tiles.first()
+            corner = BlockPos(tile.worldX - HALF, h, tile.worldZ - HALF)
+            return
         }
 
-        val minX = components.minOf { it.first }
-        val maxX = components.maxOf { it.first }
-        val minZ = components.minOf { it.second }
-        val maxZ = components.maxOf { it.second }
+        val minX = tiles.minOf { it.x }
+        val maxX = tiles.maxOf { it.x }
+        val minZ = tiles.minOf { it.z }
+        val maxZ = tiles.maxOf { it.z }
 
-        components.firstNotNullOfOrNull { [cx, cz] ->
-            OFFSETS.indices.firstOrNull { i ->
-                val isX = if (i == 0 || i == 3) cx == minX else cx == maxX
-                val isZ = if (i == 0 || i == 1) cz == minZ else cz == maxZ
+        for(tile in tiles) {
+            offset.indices.firstOrNull { i ->
+                val isX = if (i == 0 || i == 3) tile.x == minX else tile.x == maxX
+                val isZ = if (i == 0 || i == 1) tile.z == minZ else tile.z == maxZ
                 if (!isX || !isZ) return@firstOrNull false
-
-                val [nx, nz] = WorldScanUtils.componentToRealCoords(cx, cz).let { it.first + OFFSETS[i].first to it.second + OFFSETS[i].second }
-                WorldScanUtils.isChunkLoaded(nx, h, nz) && Orbit.getBlockStateAt(nx, h, nz)?.`is`(Blocks.DYED_TERRACOTTA.blue) == true
+                val nx = tile.worldX + offset[i].first
+                val nz = tile.worldZ + offset[i].second
+                WorldUtils.isChunkLoaded(nx, nz) && Orbit.getBlockStateAt(nx, h, nz)?.`is`(Blocks.DYED_TERRACOTTA.blue) == true
             }?.let { i ->
                 rotation = i * 90
-                val [rx, rz] = WorldScanUtils.componentToRealCoords(cx, cz)
-                corner = BlockPos(rx + OFFSETS[i].first, h, rz + OFFSETS[i].second)
+                corner = BlockPos(tile.worldX + offset[i].first, h, tile.worldZ + offset[i].second)
+                return
             }
         }
     }
 
-    fun getRoomCoord(pos: BlockPos)   = pos.subtract(Vec3i(cx, 0,cz)).rotate(rot)
-    fun getRealCoord(local: BlockPos) = local.unrotate(rot).offset(Vec3i(cx, 0, cz))
+    companion object {
+        private const val HALF = RoomTile.ROOM_SIZE / 2
+        private val offset = arrayOf(Pair(-HALF, -HALF), Pair(HALF, -HALF), Pair(HALF, HALF), Pair(-HALF, HALF))
+    }
 }

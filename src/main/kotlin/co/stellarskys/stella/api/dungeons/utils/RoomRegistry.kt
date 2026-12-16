@@ -27,7 +27,7 @@ object RoomRegistry {
         }
     }
 
-    fun loadFromLocal() {
+    private fun loadFromLocal() {
         runCatching {
             if (!LOCAL_ROOMS_FILE.exists()) throw FileNotFoundException("rooms.json not found in config directory")
 

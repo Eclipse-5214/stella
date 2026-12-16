@@ -11,6 +11,7 @@ import co.stellarskys.stella.api.zenith.player
 import co.stellarskys.stella.api.zenith.world
 import co.stellarskys.stella.events.core.*
 import co.stellarskys.stella.managers.EventBusManager
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientChunkEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents
@@ -36,6 +37,10 @@ object EventBus : EventBus() {
         ClientTickEvents.START_CLIENT_TICK.register {
             post(TickEvent.Client())
             Chronos.Tick.pulse()
+        }
+
+        ClientChunkEvents.CHUNK_LOAD.register { level, chunk ->
+            post(ChunkEvent.Load(level, chunk))
         }
 
         ClientReceiveMessageEvents.ALLOW_GAME.register { message, isActionBar ->

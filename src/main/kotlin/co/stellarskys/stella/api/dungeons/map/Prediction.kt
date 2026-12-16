@@ -1,10 +1,11 @@
 package co.stellarskys.stella.api.dungeons.map
 
 import co.stellarskys.stella.api.dungeons.Dungeon
+import co.stellarskys.stella.api.dungeons.map.tiles.RoomTile
 import co.stellarskys.stella.api.dungeons.score.DungeonScore
 import co.stellarskys.stella.api.dungeons.utils.Checkmark
 import co.stellarskys.stella.api.dungeons.utils.RoomType
-import co.stellarskys.stella.api.dungeons.utils.ScanUtils
+import net.minecraft.core.Direction
 
 object Prediction {
     private val floorNum get() = Dungeon.floorNumber ?: 1
@@ -32,18 +33,18 @@ object Prediction {
 
     fun check1x1(room: Room): Boolean {
         if (room.type in RoomType.unguessable) return false
-        if (room.components.size != 1) return false
-        val (rmx, rmz) = room.components[0]
+        if (room.tiles.size != 1) return false
+        val tile = room.tiles[0]
 
         val col = maxCol
         val row = maxRow
 
-        for ((dx, dz) in ScanUtils.mapDirections) {
-            val nx = rmx + dx; val nz = rmz + dz
-            if (nx !in 0..col || nz !in 0..row) continue
-            val neighbor = Dungeon.getRoomAtComp(nx to nz) ?: return false
+        for (dir in Direction.Plane.HORIZONTAL) {
+            val nTile = RoomTile.at(tile.x + dir.stepX, tile.z  + dir.stepZ) ?: continue
+            if (nTile.x !in 0..col || nTile.z !in 0..row) continue
+            val neighbor = Dungeon.roomAt(nTile) ?: return false
             if (neighbor.checkmark == Checkmark.UNDISCOVERED) return false
-            if (neighbor.checkmark == Checkmark.UNEXPLORED && (nx to nz) !in neighbor.visibleComponents) return false
+            if (neighbor.checkmark == Checkmark.UNEXPLORED && nTile !in neighbor.visibleTiles) return false
         }
         return true
     }
